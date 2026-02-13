@@ -49,6 +49,11 @@ Plans:
 
 **Goal:** Create or reuse the minimal IAM resources and security group required for SSM access.
 
+**Plans:** 1 plan
+
+Plans:
+- [ ] 02-01-PLAN.md - IAM role, instance profile, and security group with idempotent management
+
 **Requirements Covered:**
 - PROV-01: Create or reuse IAM instance role with AmazonSSMManagedInstanceCore
 - PROV-02: Create or reuse IAM instance profile attached to the role
@@ -187,4 +192,4 @@ Phase 6 (Documentation)
 
 ---
 *Created: 2026-02-13*
-*Last updated: 2026-02-13 (Phase 1 complete)*
+*Last updated: 2026-02-13 (Phase 2 planned)*
