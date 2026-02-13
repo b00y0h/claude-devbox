@@ -502,6 +502,59 @@ wait_for_ssm_agent() {
 }
 
 #######################################
+# Cleanup and stop instance
+# Arguments:
+#   Instance ID to stop
+# Outputs:
+#   Status messages
+#######################################
+cleanup_and_stop_instance() {
+  local instance_id="$1"
+
+  # Check current instance state
+  local state
+  state=$(aws ec2 describe-instances \
+    --instance-ids "$instance_id" \
+    --query "Reservations[0].Instances[0].State.Name" \
+    --output text 2>/dev/null || echo "")
+
+  # Only stop if running
+  if [[ "$state" == "running" ]]; then
+    echo
+    echo "Stopping instance $instance_id..."
+    aws ec2 stop-instances --instance-ids "$instance_id" >/dev/null 2>&1
+    success "Instance stopped"
+  fi
+}
+
+#######################################
+# Setup lifecycle traps for cleanup
+# Arguments:
+#   Instance ID to cleanup on exit
+#######################################
+setup_lifecycle_traps() {
+  local instance_id="$1"
+  trap "cleanup_and_stop_instance '$instance_id'" EXIT
+}
+
+#######################################
+# Start interactive SSM session
+# Arguments:
+#   Instance ID to connect to
+# Outputs:
+#   Usage instructions and session connection
+#######################################
+start_ssm_session() {
+  local instance_id="$1"
+
+  echo
+  echo "Starting SSM session to $instance_id..."
+  echo "Type 'exit' or press Ctrl+D to disconnect and stop the instance."
+  echo
+  aws ssm start-session --target "$instance_id"
+}
+
+#######################################
 # Setup IAM and security resources
 # Orchestrates IAM role, instance profile, and security group setup
 #######################################
