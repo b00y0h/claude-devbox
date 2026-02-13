@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+#
+# Ephemeral Claude Code Devbox - Main Entry Script
+# Validates prerequisites and provisions ephemeral development environment
+#
+
+set -Eeuo pipefail
+
+# Color codes for output
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly YELLOW='\033[1;33m'
+readonly NC='\033[0m' # No Color
+
+#######################################
+# Print success message with green checkmark
+# Arguments:
+#   Message to print
+# Outputs:
+#   Writes message to stdout
+#######################################
+success() {
+  echo -e "${GREEN}✓${NC} $1"
+}
+
+#######################################
+# Print error message with red X and exit
+# Arguments:
+#   Error message to print
+# Outputs:
+#   Writes message to stderr and exits with code 1
+#######################################
+error_exit() {
+  echo -e "${RED}✗${NC} $1" >&2
+  exit 1
+}
+
+#######################################
+# Print warning message with yellow indicator
+# Arguments:
+#   Warning message to print
+# Outputs:
+#   Writes message to stdout
+#######################################
+warning() {
+  echo -e "${YELLOW}⚠${NC} $1"
+}
+
+#######################################
+# Check if AWS CLI is installed
+# Exits with error if not found
+#######################################
+check_aws_cli() {
+  if ! command -v aws >/dev/null 2>&1; then
+    error_exit "AWS CLI not found. Install: brew install awscli"
+  fi
+  success "AWS CLI is installed"
+}
+
+#######################################
+# Validate AWS credentials are configured
+# Exits with error if credentials invalid
+#######################################
+validate_aws_credentials() {
+  if ! aws sts get-caller-identity >/dev/null 2>&1; then
+    error_exit "AWS credentials not configured. Run: aws configure"
+  fi
+  success "AWS credentials are valid"
+}
+
+#######################################
+# Check if session-manager-plugin is installed
+# Calls install_ssm_plugin if not found
+#######################################
+check_ssm_plugin() {
+  if ! command -v session-manager-plugin >/dev/null 2>&1; then
+    warning "session-manager-plugin not found"
+    install_ssm_plugin
+  fi
+  success "session-manager-plugin is installed"
+}
+
+#######################################
+# Install session-manager-plugin via Homebrew
+# Prompts to install Homebrew if not present
+# Exits with error if installation fails
+#######################################
+install_ssm_plugin() {
+  # Check if Homebrew is installed
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "Homebrew not found. Homebrew is required to auto-install session-manager-plugin."
+    read -p "Install Homebrew now? (y/n): " -n 1 -r
+    echo
+
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+      echo "Installing Homebrew..."
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || \
+        error_exit "Failed to install Homebrew. Please install manually: https://brew.sh"
+    else
+      error_exit "Homebrew required for auto-install. Manual install: https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html"
+    fi
+  fi
+
+  # Install session-manager-plugin
+  echo "Installing session-manager-plugin via Homebrew..."
+  if ! brew install --cask session-manager-plugin; then
+    error_exit "Failed to install session-manager-plugin. Manual install: https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html"
+  fi
+
+  success "session-manager-plugin installed successfully"
+}
+
+#######################################
+# Validate all prerequisites in order
+# Checks AWS CLI, credentials, and SSM plugin
+# Exits on first failure (fail-fast)
+#######################################
+validate_prerequisites() {
+  echo "Validating prerequisites..."
+  echo
+
+  check_aws_cli
+  validate_aws_credentials
+  check_ssm_plugin
+
+  echo
+  success "All prerequisites validated"
+}
+
+#######################################
+# Main script execution
+#######################################
+main() {
+  validate_prerequisites
+
+  # TODO: Phase 2+ - IAM/Security setup, instance provisioning, etc.
+  echo
+  echo "Prerequisites validated. Instance provisioning not yet implemented."
+}
+
+# Run main function
+main "$@"
