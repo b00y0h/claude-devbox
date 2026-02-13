@@ -322,6 +322,22 @@ setup_security_group() {
 }
 
 #######################################
+# Setup IAM and security resources
+# Orchestrates IAM role, instance profile, and security group setup
+#######################################
+setup_iam_and_security() {
+  echo "Setting up IAM & Security..."
+  echo
+
+  setup_iam_role
+  setup_instance_profile
+  setup_security_group
+
+  echo
+  success "IAM & Security: Ready (role, profile, SG configured)"
+}
+
+#######################################
 # Validate all prerequisites in order
 # Checks AWS CLI, credentials, and SSM plugin
 # Exits on first failure (fail-fast)
@@ -345,9 +361,12 @@ main() {
   echo ""
   success "All prerequisites validated"
 
-  # TODO: Phase 2+ - IAM/Security setup, instance provisioning, etc.
   echo
-  echo "Prerequisites validated. Instance provisioning not yet implemented."
+  setup_iam_and_security
+
+  # TODO: Phase 3+ - Instance provisioning
+  echo
+  echo "IAM & Security setup complete. Instance provisioning not yet implemented."
 }
 
 # Run main function
