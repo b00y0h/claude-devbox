@@ -498,9 +498,16 @@ main() {
   echo
   setup_iam_and_security
 
-  # TODO: Phase 3+ - Instance provisioning
   echo
-  echo "IAM & Security setup complete. Instance provisioning not yet implemented."
+  echo "Launching instance..."
+  local instance_id
+  instance_id=$(launch_instance)
+
+  echo
+  success "Devbox ready: $instance_id"
+  echo "Instance ID: $instance_id"
+
+  # TODO: Phase 4 - SSM connection
 }
 
 # Run main function
