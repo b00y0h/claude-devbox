@@ -398,6 +398,64 @@ get_security_group_id() {
 }
 
 #######################################
+# Launch EC2 instance with SSM configuration
+# Uses Ubuntu 24.04 AMI via SSM parameter lookup
+# Configurable instance type and disk size from config.env
+# Tags instance with Name, Owner, created-at
+# No public IP by default (SSM access only)
+# Outputs instance ID
+#######################################
+launch_instance() {
+  local instance_name="${INSTANCE_NAME:-devbox}"
+  local instance_type="${INSTANCE_TYPE:-t3.medium}"
+  local disk_gb="${DISK_GB:-50}"
+  local owner="${OWNER:-$USER}"
+  local created_at
+  created_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+  echo "Launching EC2 instance..."
+
+  # Resolve subnet and security group
+  resolve_subnet
+  get_security_group_id
+
+  # Ubuntu 24.04 LTS AMI via SSM parameter lookup
+  local ami_id="resolve:ssm:/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
+
+  # Launch instance with full configuration
+  local instance_id
+  instance_id=$(aws ec2 run-instances \
+    --image-id "$ami_id" \
+    --instance-type "$instance_type" \
+    --subnet-id "$SUBNET_ID" \
+    --security-group-ids "$SG_ID" \
+    --iam-instance-profile Name=devbox-ssm-profile \
+    --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=${disk_gb},VolumeType=gp3,DeleteOnTermination=true}" \
+    --tag-specifications \
+      "ResourceType=instance,Tags=[{Key=Name,Value=${instance_name}},{Key=Owner,Value=${owner}},{Key=created-at,Value=${created_at}}]" \
+      "ResourceType=volume,Tags=[{Key=Name,Value=${instance_name}-root},{Key=Owner,Value=${owner}}]" \
+    --no-associate-public-ip-address \
+    --query "Instances[0].InstanceId" \
+    --output text)
+
+  if [[ -z "$instance_id" || "$instance_id" == "None" ]]; then
+    error_exit "Failed to launch instance"
+  fi
+
+  success "Instance launched: $instance_id"
+
+  # Wait for instance to reach running state
+  echo "Waiting for instance to reach running state..."
+  aws ec2 wait instance-running --instance-ids "$instance_id"
+
+  success "Instance is running"
+
+  # Export for use by caller
+  INSTANCE_ID="$instance_id"
+  echo "$instance_id"
+}
+
+#######################################
 # Setup IAM and security resources
 # Orchestrates IAM role, instance profile, and security group setup
 #######################################
