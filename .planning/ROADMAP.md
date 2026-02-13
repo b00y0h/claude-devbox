@@ -21,6 +21,12 @@
 
 **Goal:** Validate the Mac environment can interact with AWS and has all required tools.
 
+**Plans:** 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md - Foundation script and config template with prerequisite validation
+- [ ] 01-02-PLAN.md - Config loading with interactive prompts for missing values
+
 **Requirements Covered:**
 - CLI-01: AWS credential validation via `aws sts get-caller-identity`
 - CLI-02: Check session-manager-plugin is installed and in PATH
