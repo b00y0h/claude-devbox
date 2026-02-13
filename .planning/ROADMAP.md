@@ -74,6 +74,11 @@ Plans:
 
 **Goal:** Launch an EC2 instance with the correct configuration for SSM access.
 
+**Plans:** 1 plan
+
+Plans:
+- [ ] 03-01-PLAN.md - EC2 instance launch with Ubuntu 24.04, configurable instance type/disk, tagging
+
 **Requirements Covered:**
 - PROV-04: Configurable instance type (default t3.medium)
 - PROV-05: Configurable disk size (default 50GB gp3)
@@ -192,4 +197,4 @@ Phase 6 (Documentation)
 
 ---
 *Created: 2026-02-13*
-*Last updated: 2026-02-13 (Phase 2 complete)*
+*Last updated: 2026-02-13 (Phase 3 planned)*
