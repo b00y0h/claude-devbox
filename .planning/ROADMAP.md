@@ -101,6 +101,11 @@ Plans:
 
 **Goal:** Establish SSM session and manage instance lifecycle (start, stop, resume).
 
+**Plans:** 1 plan
+
+Plans:
+- [ ] 04-01-PLAN.md - SSM connection with lifecycle traps and resume workflow
+
 **Requirements Covered:**
 - CONN-01: Wait for EC2 instance to reach running state
 - CONN-02: Poll SSM for agent registration with exponential backoff
@@ -197,4 +202,4 @@ Phase 6 (Documentation)
 
 ---
 *Created: 2026-02-13*
-*Last updated: 2026-02-13 (Phase 3 planned)*
+*Last updated: 2026-02-13 (Phase 4 planned)*
