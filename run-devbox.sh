@@ -158,6 +158,70 @@ load_config() {
 }
 
 #######################################
+# Setup IAM role for SSM access
+# Creates role with EC2 trust policy and attaches SSM managed policy
+# Idempotent - reuses existing role if found
+#######################################
+setup_iam_role() {
+  local ROLE_NAME="devbox-ssm-role"
+  local POLICY_ARN="arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+
+  # Define trust policy for EC2 service
+  local TRUST_POLICY
+  read -r -d '' TRUST_POLICY <<'EOF' || true
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "ec2.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+EOF
+
+  # Check if role exists
+  if aws iam get-role --role-name "$ROLE_NAME" >/dev/null 2>&1; then
+    success "Reusing existing IAM role: $ROLE_NAME"
+  else
+    # Create role
+    if ! aws iam create-role \
+      --role-name "$ROLE_NAME" \
+      --assume-role-policy-document "$TRUST_POLICY" \
+      --description "SSM access role for ephemeral devbox instances" \
+      --tags Key=Name,Value="$ROLE_NAME" Key=created-by,Value=devbox \
+      >/dev/null 2>&1; then
+      error_exit "Failed to create IAM role $ROLE_NAME. Check IAM permissions."
+    fi
+    success "Created IAM role: $ROLE_NAME"
+    sleep 5  # Wait for eventual consistency
+  fi
+
+  # Check if SSM policy is attached
+  local attached
+  attached=$(aws iam list-attached-role-policies \
+    --role-name "$ROLE_NAME" \
+    --query "AttachedPolicies[?PolicyArn=='$POLICY_ARN'].PolicyArn" \
+    --output text 2>/dev/null || echo "")
+
+  if [[ -n "$attached" ]]; then
+    success "SSM policy already attached to $ROLE_NAME"
+  else
+    # Attach SSM policy
+    if ! aws iam attach-role-policy \
+      --role-name "$ROLE_NAME" \
+      --policy-arn "$POLICY_ARN" 2>&1; then
+      error_exit "Failed to attach SSM policy to $ROLE_NAME. Check IAM permissions."
+    fi
+    sleep 5  # Wait for eventual consistency
+    success "Attached SSM policy to $ROLE_NAME"
+  fi
+}
+
+#######################################
 # Validate all prerequisites in order
 # Checks AWS CLI, credentials, and SSM plugin
 # Exits on first failure (fail-fast)
