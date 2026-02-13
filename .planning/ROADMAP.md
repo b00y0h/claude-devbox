@@ -9,7 +9,7 @@
 | Phase | Name | Requirements | Status |
 |-------|------|--------------|--------|
 | 1 | Foundation & Prerequisites | 6 | ✓ Complete (2026-02-13) |
-| 2 | IAM & Security Setup | 3 | Pending |
+| 2 | IAM & Security Setup | 3 | ✓ Complete (2026-02-13) |
 | 3 | Instance Provisioning | 5 | Pending |
 | 4 | SSM Connection & Lifecycle | 7 | Pending |
 | 5 | Bootstrap & Configuration | 8 | Pending |
@@ -52,7 +52,7 @@ Plans:
 **Plans:** 1 plan
 
 Plans:
-- [ ] 02-01-PLAN.md - IAM role, instance profile, and security group with idempotent management
+- [x] 02-01-PLAN.md - IAM role, instance profile, and security group with idempotent management
 
 **Requirements Covered:**
 - PROV-01: Create or reuse IAM instance role with AmazonSSMManagedInstanceCore
@@ -192,4 +192,4 @@ Phase 6 (Documentation)
 
 ---
 *Created: 2026-02-13*
-*Last updated: 2026-02-13 (Phase 2 planned)*
+*Last updated: 2026-02-13 (Phase 2 complete)*
