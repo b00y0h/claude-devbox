@@ -1,0 +1,184 @@
+# Roadmap: Ephemeral Claude Code Devbox
+
+**Created:** 2026-02-13
+**Depth:** Standard (6 phases)
+**Total Requirements:** 33 v1 requirements
+
+## Phase Overview
+
+| Phase | Name | Requirements | Status |
+|-------|------|--------------|--------|
+| 1 | Foundation & Prerequisites | 6 | Pending |
+| 2 | IAM & Security Setup | 3 | Pending |
+| 3 | Instance Provisioning | 5 | Pending |
+| 4 | SSM Connection & Lifecycle | 7 | Pending |
+| 5 | Bootstrap & Configuration | 8 | Pending |
+| 6 | Documentation & Polish | 4 | Pending |
+
+---
+
+## Phase 1: Foundation & Prerequisites
+
+**Goal:** Validate the Mac environment can interact with AWS and has all required tools.
+
+**Requirements Covered:**
+- CLI-01: AWS credential validation via `aws sts get-caller-identity`
+- CLI-02: Check session-manager-plugin is installed and in PATH
+- CLI-03: Auto-install session-manager-plugin via Homebrew if missing
+- CLI-05: Clear status output at each stage
+- CLI-06: Actionable error messages on failure
+- CONF-01: config.env.example documents all configuration options
+
+**Success Criteria:**
+1. Running `./run-devbox.sh` without AWS credentials configured exits with "AWS credentials not configured" and instructions to run `aws configure`
+2. Running script without session-manager-plugin prompts user and auto-installs via Homebrew
+3. Running script with valid credentials displays "Validating AWS credentials... OK" status message
+4. Script validates config.env exists or copies from config.env.example with prompts
+
+**Dependencies:** None (first phase)
+
+---
+
+## Phase 2: IAM & Security Setup
+
+**Goal:** Create or reuse the minimal IAM resources and security group required for SSM access.
+
+**Requirements Covered:**
+- PROV-01: Create or reuse IAM instance role with AmazonSSMManagedInstanceCore
+- PROV-02: Create or reuse IAM instance profile attached to the role
+- PROV-03: Create or reuse security group with no inbound rules
+
+**Success Criteria:**
+1. Script creates IAM role `devbox-ssm-role` with `AmazonSSMManagedInstanceCore` policy if it doesn't exist
+2. Script creates instance profile `devbox-ssm-profile` linked to the role if it doesn't exist
+3. Script creates security group `devbox-sg` with egress-only rules (no inbound) if it doesn't exist
+4. Subsequent runs reuse existing resources without errors
+5. All created resources are tagged with standard tags (Name, created-by)
+
+**Dependencies:** Phase 1 (requires AWS credential validation)
+
+---
+
+## Phase 3: Instance Provisioning
+
+**Goal:** Launch an EC2 instance with the correct configuration for SSM access.
+
+**Requirements Covered:**
+- PROV-04: Configurable instance type (default t3.medium)
+- PROV-05: Configurable disk size (default 50GB gp3)
+- PROV-06: Ubuntu 24.04 LTS AMI via SSM parameter lookup
+- PROV-07: Support "no public IP" operation
+- PROV-08: Tag instance with Name, Owner, created-at
+
+**Success Criteria:**
+1. Script launches EC2 instance and outputs instance ID (i-xxxxxxxxxx)
+2. Instance uses AMI resolved from SSM parameter (not hardcoded)
+3. Instance is tagged with Name, Owner, created-at, and appears in EC2 console
+4. Instance launches without public IP when SUBNET_ID points to private subnet
+5. Instance type and disk size match config.env values
+
+**Dependencies:** Phase 2 (requires IAM role and security group)
+
+---
+
+## Phase 4: SSM Connection & Lifecycle
+
+**Goal:** Establish SSM session and manage instance lifecycle (start, stop, resume).
+
+**Requirements Covered:**
+- CONN-01: Wait for EC2 instance to reach running state
+- CONN-02: Poll SSM for agent registration with exponential backoff
+- CONN-03: Start interactive session via `aws ssm start-session`
+- CONN-04: Stop instance automatically when session exits normally
+- CONN-05: Stop instance on Ctrl+C / SIGINT via trap handler
+- CONN-06: Stop instance on errors via trap handler
+- CONN-07: Resume workflow can restart stopped instance and reconnect
+
+**Success Criteria:**
+1. Script waits for running state and displays "Waiting for instance... running" progress
+2. Script waits for SSM agent and displays "Waiting for SSM agent... ready (45s)" with timing
+3. Exiting the shell (exit or Ctrl+D) stops the instance automatically
+4. Pressing Ctrl+C during session stops the instance and exits cleanly
+5. Running `./run-devbox.sh resume <instance-id>` restarts a stopped instance and connects
+
+**Dependencies:** Phase 3 (requires running instance)
+
+---
+
+## Phase 5: Bootstrap & Configuration
+
+**Goal:** Set up the instance with development tools and configuration options.
+
+**Requirements Covered:**
+- BOOT-01: Bootstrap script runs via user-data on first boot
+- BOOT-02: Install baseline tools (git, curl, jq, ripgrep, tmux, build-essential)
+- BOOT-03: Install Claude Code using official method
+- BOOT-04: Write completion marker file for verification
+- CONF-02: Support AWS_REGION, INSTANCE_TYPE, DISK_GB config
+- CONF-03: Support SUBNET_ID, VPC_ID for network selection
+- CONF-04: Support instance tags (Name, Owner, Purpose)
+- CLI-04: Load configuration from config.env with validation
+
+**Success Criteria:**
+1. After first boot, running `ls /var/lib/devbox/bootstrap-complete` shows marker file exists
+2. Running `which git curl jq rg tmux` in session shows all tools installed
+3. Running `claude --version` shows Claude Code is installed
+4. Changing INSTANCE_TYPE in config.env and launching uses the new instance type
+5. Invalid config values (e.g., empty AWS_REGION) produce validation error before launch
+
+**Dependencies:** Phase 4 (requires SSM session to verify bootstrap)
+
+---
+
+## Phase 6: Documentation & Polish
+
+**Goal:** Complete documentation and ensure production-ready user experience.
+
+**Requirements Covered:**
+- DOCS-01: README documents prerequisites (AWS CLI, session-manager-plugin)
+- DOCS-02: README documents configuration options
+- DOCS-03: README documents private subnet requirements (VPC endpoints or NAT)
+- DOCS-04: README includes troubleshooting checklist
+
+**Success Criteria:**
+1. README includes "Prerequisites" section with installation commands for AWS CLI and session-manager-plugin
+2. README includes "Configuration" section with table of all config.env options
+3. README includes "Private Subnet Setup" section explaining VPC endpoint requirements
+4. README includes "Troubleshooting" section with common errors and solutions
+5. Fresh user following README can provision devbox on first attempt
+
+**Dependencies:** Phases 1-5 (documents complete functionality)
+
+---
+
+## Dependency Graph
+
+```
+Phase 1 (Foundation)
+    │
+    v
+Phase 2 (IAM & Security)
+    │
+    v
+Phase 3 (Instance Provisioning)
+    │
+    v
+Phase 4 (SSM Connection)
+    │
+    v
+Phase 5 (Bootstrap & Config)
+    │
+    v
+Phase 6 (Documentation)
+```
+
+---
+
+## Milestone Markers
+
+- **M1 (End of Phase 4):** Core MVP — Can launch, connect, and auto-stop
+- **M2 (End of Phase 6):** v1 Complete — All requirements implemented and documented
+
+---
+*Created: 2026-02-13*
+*Last updated: 2026-02-13*

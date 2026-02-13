@@ -97,45 +97,45 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CLI-01 | — | Pending |
-| CLI-02 | — | Pending |
-| CLI-03 | — | Pending |
-| CLI-04 | — | Pending |
-| CLI-05 | — | Pending |
-| CLI-06 | — | Pending |
-| PROV-01 | — | Pending |
-| PROV-02 | — | Pending |
-| PROV-03 | — | Pending |
-| PROV-04 | — | Pending |
-| PROV-05 | — | Pending |
-| PROV-06 | — | Pending |
-| PROV-07 | — | Pending |
-| PROV-08 | — | Pending |
-| CONN-01 | — | Pending |
-| CONN-02 | — | Pending |
-| CONN-03 | — | Pending |
-| CONN-04 | — | Pending |
-| CONN-05 | — | Pending |
-| CONN-06 | — | Pending |
-| CONN-07 | — | Pending |
-| BOOT-01 | — | Pending |
-| BOOT-02 | — | Pending |
-| BOOT-03 | — | Pending |
-| BOOT-04 | — | Pending |
-| CONF-01 | — | Pending |
-| CONF-02 | — | Pending |
-| CONF-03 | — | Pending |
-| CONF-04 | — | Pending |
-| DOCS-01 | — | Pending |
-| DOCS-02 | — | Pending |
-| DOCS-03 | — | Pending |
-| DOCS-04 | — | Pending |
+| CLI-01 | 1 | Pending |
+| CLI-02 | 1 | Pending |
+| CLI-03 | 1 | Pending |
+| CLI-04 | 5 | Pending |
+| CLI-05 | 1 | Pending |
+| CLI-06 | 1 | Pending |
+| PROV-01 | 2 | Pending |
+| PROV-02 | 2 | Pending |
+| PROV-03 | 2 | Pending |
+| PROV-04 | 3 | Pending |
+| PROV-05 | 3 | Pending |
+| PROV-06 | 3 | Pending |
+| PROV-07 | 3 | Pending |
+| PROV-08 | 3 | Pending |
+| CONN-01 | 4 | Pending |
+| CONN-02 | 4 | Pending |
+| CONN-03 | 4 | Pending |
+| CONN-04 | 4 | Pending |
+| CONN-05 | 4 | Pending |
+| CONN-06 | 4 | Pending |
+| CONN-07 | 4 | Pending |
+| BOOT-01 | 5 | Pending |
+| BOOT-02 | 5 | Pending |
+| BOOT-03 | 5 | Pending |
+| BOOT-04 | 5 | Pending |
+| CONF-01 | 1 | Pending |
+| CONF-02 | 5 | Pending |
+| CONF-03 | 5 | Pending |
+| CONF-04 | 5 | Pending |
+| DOCS-01 | 6 | Pending |
+| DOCS-02 | 6 | Pending |
+| DOCS-03 | 6 | Pending |
+| DOCS-04 | 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 33 total
-- Mapped to phases: 0
-- Unmapped: 33 ⚠️
+- Mapped to phases: 33
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-13*
-*Last updated: 2026-02-13 after initial definition*
+*Last updated: 2026-02-13 after roadmap creation*
