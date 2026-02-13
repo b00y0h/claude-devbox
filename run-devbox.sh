@@ -169,9 +169,7 @@ validate_prerequisites() {
   check_aws_cli
   validate_aws_credentials
   check_ssm_plugin
-
-  echo
-  success "All prerequisites validated"
+  load_config
 }
 
 #######################################
@@ -179,6 +177,9 @@ validate_prerequisites() {
 #######################################
 main() {
   validate_prerequisites
+
+  echo ""
+  success "All prerequisites validated"
 
   # TODO: Phase 2+ - IAM/Security setup, instance provisioning, etc.
   echo
