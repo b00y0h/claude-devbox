@@ -555,6 +555,45 @@ start_ssm_session() {
 }
 
 #######################################
+# Resume a stopped instance
+# Arguments:
+#   Instance ID to resume
+# Outputs:
+#   Status messages and session connection
+#######################################
+resume_instance() {
+  local instance_id="$1"
+
+  # Check current instance state
+  local state
+  state=$(aws ec2 describe-instances \
+    --instance-ids "$instance_id" \
+    --query "Reservations[0].Instances[0].State.Name" \
+    --output text 2>/dev/null || echo "")
+
+  # Handle different states
+  if [[ -z "$state" || "$state" == "None" ]]; then
+    error_exit "Instance $instance_id not found"
+  elif [[ "$state" == "terminated" ]]; then
+    error_exit "Instance $instance_id is terminated and cannot be resumed"
+  elif [[ "$state" == "stopped" ]]; then
+    echo "Starting stopped instance..."
+    aws ec2 start-instances --instance-ids "$instance_id" >/dev/null 2>&1
+    aws ec2 wait instance-running --instance-ids "$instance_id"
+    success "Instance started"
+  elif [[ "$state" == "running" ]]; then
+    success "Instance already running"
+  else
+    error_exit "Instance $instance_id is in unexpected state: $state"
+  fi
+
+  # Connect via SSM
+  wait_for_ssm_agent "$instance_id"
+  setup_lifecycle_traps "$instance_id"
+  start_ssm_session "$instance_id"
+}
+
+#######################################
 # Setup IAM and security resources
 # Orchestrates IAM role, instance profile, and security group setup
 #######################################
@@ -589,6 +628,23 @@ validate_prerequisites() {
 # Main script execution
 #######################################
 main() {
+  local mode="${1:-launch}"
+  local instance_id="${2:-}"
+
+  # Handle resume mode
+  if [[ "$mode" == "resume" ]]; then
+    if [[ -z "$instance_id" ]]; then
+      error_exit "Usage: $0 resume <instance-id>"
+    fi
+
+    validate_prerequisites
+
+    echo
+    resume_instance "$instance_id"
+    return 0
+  fi
+
+  # Default launch workflow
   validate_prerequisites
 
   echo ""
@@ -599,14 +655,16 @@ main() {
 
   echo
   echo "Launching instance..."
-  local instance_id
   instance_id=$(launch_instance)
 
   echo
   success "Devbox ready: $instance_id"
   echo "Instance ID: $instance_id"
 
-  # TODO: Phase 4 - SSM connection
+  # Connect via SSM
+  wait_for_ssm_agent "$instance_id"
+  setup_lifecycle_traps "$instance_id"
+  start_ssm_session "$instance_id"
 }
 
 # Run main function
