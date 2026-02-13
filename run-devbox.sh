@@ -12,6 +12,11 @@ readonly GREEN='\033[0;32m'
 readonly YELLOW='\033[1;33m'
 readonly NC='\033[0m' # No Color
 
+# Script directory for finding config files
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly CONFIG_FILE="${SCRIPT_DIR}/config.env"
+readonly CONFIG_EXAMPLE="${SCRIPT_DIR}/config.env.example"
+
 #######################################
 # Print success message with green checkmark
 # Arguments:
@@ -108,6 +113,48 @@ install_ssm_plugin() {
   fi
 
   success "session-manager-plugin installed successfully"
+}
+
+#######################################
+# Load configuration from config.env
+# Creates config.env from template if missing
+# Prompts for required values interactively
+#######################################
+load_config() {
+  # Create config.env from template if it doesn't exist
+  if [[ ! -f "$CONFIG_FILE" ]]; then
+    if [[ ! -f "$CONFIG_EXAMPLE" ]]; then
+      error_exit "config.env.example not found. Cannot create configuration."
+    fi
+    echo "Creating config.env from template..."
+    cp "$CONFIG_EXAMPLE" "$CONFIG_FILE"
+  fi
+
+  # Load config file with reliable pattern
+  set -a
+  # shellcheck disable=SC1090
+  source "$CONFIG_FILE"
+  set +a
+
+  # Prompt for required values if missing
+  if [[ -z "${AWS_REGION:-}" ]]; then
+    warning "AWS_REGION not set in config.env"
+
+    # Prompt for AWS region
+    local region=""
+    while [[ -z "$region" ]]; do
+      read -rp "Enter AWS region (e.g., us-west-2): " region
+      if [[ -z "$region" ]]; then
+        echo "AWS_REGION cannot be empty. Please try again."
+      fi
+    done
+
+    # Append to config.env and export
+    echo "AWS_REGION=${region}" >> "$CONFIG_FILE"
+    export AWS_REGION="$region"
+  fi
+
+  success "Configuration loaded"
 }
 
 #######################################
