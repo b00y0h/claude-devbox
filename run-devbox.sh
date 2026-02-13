@@ -456,6 +456,52 @@ launch_instance() {
 }
 
 #######################################
+# Wait for SSM agent to register with exponential backoff
+# Arguments:
+#   Instance ID to wait for
+# Outputs:
+#   Status messages and elapsed time
+# Returns:
+#   0 on success, exits with error on timeout
+#######################################
+wait_for_ssm_agent() {
+  local instance_id="$1"
+  local max_wait=120
+  local delay=1
+  local elapsed=0
+  local start_time
+  start_time=$(date +%s)
+
+  echo "Waiting for SSM agent to register..."
+
+  while [[ $elapsed -lt $max_wait ]]; do
+    # Check if SSM agent is online
+    local ping_status
+    ping_status=$(aws ssm describe-instance-information \
+      --filters "Key=InstanceIds,Values=$instance_id" \
+      --query "InstanceInformationList[0].PingStatus" \
+      --output text 2>/dev/null || echo "")
+
+    if [[ "$ping_status" == "Online" ]]; then
+      elapsed=$(($(date +%s) - start_time))
+      success "SSM agent ready (${elapsed}s)"
+      return 0
+    fi
+
+    # Exponential backoff with cap at 16s
+    sleep "$delay"
+    elapsed=$(($(date +%s) - start_time))
+    delay=$((delay * 2))
+    if [[ $delay -gt 16 ]]; then
+      delay=16
+    fi
+  done
+
+  # Timeout - provide actionable error message
+  error_exit "SSM agent failed to register after ${max_wait}s. Check VPC endpoints for SSM or ensure NAT gateway is configured."
+}
+
+#######################################
 # Setup IAM and security resources
 # Orchestrates IAM role, instance profile, and security group setup
 #######################################
