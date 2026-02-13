@@ -10,7 +10,7 @@
 |-------|------|--------------|--------|
 | 1 | Foundation & Prerequisites | 6 | ✓ Complete (2026-02-13) |
 | 2 | IAM & Security Setup | 3 | ✓ Complete (2026-02-13) |
-| 3 | Instance Provisioning | 5 | Pending |
+| 3 | Instance Provisioning | 5 | ✓ Complete (2026-02-13) |
 | 4 | SSM Connection & Lifecycle | 7 | Pending |
 | 5 | Bootstrap & Configuration | 8 | Pending |
 | 6 | Documentation & Polish | 4 | Pending |
@@ -77,7 +77,7 @@ Plans:
 **Plans:** 1 plan
 
 Plans:
-- [ ] 03-01-PLAN.md - EC2 instance launch with Ubuntu 24.04, configurable instance type/disk, tagging
+- [x] 03-01-PLAN.md - EC2 instance launch with Ubuntu 24.04, configurable instance type/disk, tagging
 
 **Requirements Covered:**
 - PROV-04: Configurable instance type (default t3.medium)
