@@ -8,9 +8,9 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 2 |
+| Current Phase | 3 |
 | Current Plan | 1 of 1 |
-| Phase Name | IAM & Security Setup |
+| Phase Name | Instance Provisioning |
 | Status | Complete |
 | Blockers | None |
 
@@ -20,7 +20,7 @@
 |-------|------|--------|------------|
 | 1 | Foundation & Prerequisites | Complete | 100% |
 | 2 | IAM & Security Setup | Complete | 100% |
-| 3 | Instance Provisioning | Not Started | 0% |
+| 3 | Instance Provisioning | Complete | 100% |
 | 4 | SSM Connection & Lifecycle | Not Started | 0% |
 | 5 | Bootstrap & Configuration | Not Started | 0% |
 | 6 | Documentation & Polish | Not Started | 0% |
@@ -29,11 +29,11 @@
 
 | Date | Update |
 |------|--------|
+| 2026-02-13 | Completed plan 03-01: EC2 instance provisioning with SSM-based AMI lookup |
+| 2026-02-13 | Phase 3 (Instance Provisioning) complete - 100% |
 | 2026-02-13 | Completed plan 02-01: IAM & Security Setup with idempotent resource management |
 | 2026-02-13 | Phase 2 (IAM & Security Setup) complete - 100% |
 | 2026-02-13 | Completed plan 01-02: Configuration loading with interactive prompts |
-| 2026-02-13 | Phase 1 (Foundation & Prerequisites) complete - 100% |
-| 2026-02-13 | Completed plan 01-01: Foundation script with prerequisite validation |
 
 ## Blockers
 
@@ -43,6 +43,9 @@ None currently.
 
 | Phase | Decision |
 |-------|----------|
+| 03 | Use resolve:ssm prefix for dynamic AMI lookup |
+| 03 | Auto-select first subnet from VPC if SUBNET_ID not configured |
+| 03 | Tag both instance and root volume for cost tracking |
 | 02 | Use check-before-create pattern for all AWS resources |
 | 02 | Add 5-second wait after IAM operations for eventual consistency |
 | 02 | Validate security group has no inbound rules before reuse |
@@ -62,6 +65,7 @@ None currently.
 | 01-01 | 97s | 3 | 2 | 2026-02-13 |
 | 01-02 | 97s | 3 | 1 | 2026-02-13 |
 | 02-01 | 103s | 3 | 1 | 2026-02-13 |
+| 03-01 | 128s | 3 | 1 | 2026-02-13 |
 
 ## Notes
 
@@ -72,7 +76,7 @@ None currently.
 ## Last Session
 
 - **Last run:** 2026-02-13T22:01:36Z
-- **Stopped at:** Completed 02-01-PLAN.md
+- **Stopped at:** Completed 03-01-PLAN.md
 
 ---
 *Last updated: 2026-02-13*
