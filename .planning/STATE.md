@@ -8,9 +8,9 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 1 |
-| Current Plan | 2 of 2 |
-| Phase Name | Foundation & Prerequisites |
+| Current Phase | 2 |
+| Current Plan | 1 of 1 |
+| Phase Name | IAM & Security Setup |
 | Status | Complete |
 | Blockers | None |
 
@@ -19,7 +19,7 @@
 | Phase | Name | Status | Completion |
 |-------|------|--------|------------|
 | 1 | Foundation & Prerequisites | Complete | 100% |
-| 2 | IAM & Security Setup | Not Started | 0% |
+| 2 | IAM & Security Setup | Complete | 100% |
 | 3 | Instance Provisioning | Not Started | 0% |
 | 4 | SSM Connection & Lifecycle | Not Started | 0% |
 | 5 | Bootstrap & Configuration | Not Started | 0% |
@@ -29,11 +29,11 @@
 
 | Date | Update |
 |------|--------|
+| 2026-02-13 | Completed plan 02-01: IAM & Security Setup with idempotent resource management |
+| 2026-02-13 | Phase 2 (IAM & Security Setup) complete - 100% |
 | 2026-02-13 | Completed plan 01-02: Configuration loading with interactive prompts |
 | 2026-02-13 | Phase 1 (Foundation & Prerequisites) complete - 100% |
 | 2026-02-13 | Completed plan 01-01: Foundation script with prerequisite validation |
-| 2026-02-13 | Roadmap created with 6 phases covering 33 requirements |
-| 2026-02-13 | Project initialized |
 
 ## Blockers
 
@@ -43,6 +43,11 @@ None currently.
 
 | Phase | Decision |
 |-------|----------|
+| 02 | Use check-before-create pattern for all AWS resources |
+| 02 | Add 5-second wait after IAM operations for eventual consistency |
+| 02 | Validate security group has no inbound rules before reuse |
+| 02 | Auto-detect default VPC or use VPC_ID from config |
+| 02 | Use heredoc for inline JSON trust policy |
 | 01 | Use Homebrew for session-manager-plugin auto-install |
 | 01 | Implement fail-fast prerequisite checking |
 | 01 | Use colored output with ANSI codes for validation feedback |
@@ -56,6 +61,7 @@ None currently.
 |------------|----------|-------|-------|------|
 | 01-01 | 97s | 3 | 2 | 2026-02-13 |
 | 01-02 | 97s | 3 | 1 | 2026-02-13 |
+| 02-01 | 103s | 3 | 1 | 2026-02-13 |
 
 ## Notes
 
@@ -65,8 +71,8 @@ None currently.
 
 ## Last Session
 
-- **Last run:** 2026-02-13T17:31:55Z
-- **Stopped at:** Completed 01-02-PLAN.md
+- **Last run:** 2026-02-13T22:01:36Z
+- **Stopped at:** Completed 02-01-PLAN.md
 
 ---
 *Last updated: 2026-02-13*
