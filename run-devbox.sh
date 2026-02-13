@@ -222,6 +222,106 @@ EOF
 }
 
 #######################################
+# Setup instance profile for EC2
+# Creates profile and adds IAM role to it
+# Idempotent - reuses existing profile
+#######################################
+setup_instance_profile() {
+  local PROFILE_NAME="devbox-ssm-profile"
+  local ROLE_NAME="devbox-ssm-role"
+
+  # Check if instance profile exists
+  if aws iam get-instance-profile --instance-profile-name "$PROFILE_NAME" >/dev/null 2>&1; then
+    success "Reusing existing instance profile: $PROFILE_NAME"
+  else
+    # Create instance profile
+    if ! aws iam create-instance-profile \
+      --instance-profile-name "$PROFILE_NAME" \
+      --tags Key=Name,Value="$PROFILE_NAME" Key=created-by,Value=devbox \
+      >/dev/null 2>&1; then
+      error_exit "Failed to create instance profile $PROFILE_NAME. Check IAM permissions."
+    fi
+    sleep 2  # Wait for eventual consistency
+    success "Created instance profile: $PROFILE_NAME"
+  fi
+
+  # Add role to instance profile (idempotent - returns error if already added)
+  local add_result
+  add_result=$(aws iam add-role-to-instance-profile \
+    --instance-profile-name "$PROFILE_NAME" \
+    --role-name "$ROLE_NAME" 2>&1) || true
+
+  if echo "$add_result" | grep -q "LimitExceeded"; then
+    success "Role already in instance profile"
+  elif echo "$add_result" | grep -qi "error"; then
+    error_exit "Failed to add role to instance profile: $add_result"
+  else
+    sleep 5  # Wait for eventual consistency
+    success "Added role $ROLE_NAME to instance profile"
+  fi
+}
+
+#######################################
+# Setup security group with no inbound rules
+# Creates security group in default VPC or configured VPC
+# Validates existing SG has no inbound rules
+# Idempotent - reuses existing SG if no inbound rules
+#######################################
+setup_security_group() {
+  local SG_NAME="devbox-sg"
+  local VPC_ID="${VPC_ID:-}"
+
+  # Get VPC ID if not set in config
+  if [[ -z "$VPC_ID" ]]; then
+    VPC_ID=$(aws ec2 describe-vpcs \
+      --filters "Name=isDefault,Values=true" \
+      --query "Vpcs[0].VpcId" \
+      --output text 2>/dev/null || echo "")
+
+    if [[ -z "$VPC_ID" || "$VPC_ID" == "None" ]]; then
+      error_exit "No default VPC found and VPC_ID not set in config.env. Please set VPC_ID in config.env."
+    fi
+  fi
+
+  # Check if security group exists
+  local SG_ID
+  SG_ID=$(aws ec2 describe-security-groups \
+    --filters "Name=group-name,Values=$SG_NAME" "Name=vpc-id,Values=$VPC_ID" \
+    --query "SecurityGroups[0].GroupId" \
+    --output text 2>/dev/null || echo "")
+
+  if [[ -n "$SG_ID" && "$SG_ID" != "None" ]]; then
+    # Check inbound rule count
+    local inbound_count
+    inbound_count=$(aws ec2 describe-security-groups \
+      --group-ids "$SG_ID" \
+      --query "SecurityGroups[0].IpPermissions | length(@)" \
+      --output text 2>/dev/null || echo "0")
+
+    if [[ "$inbound_count" -gt 0 ]]; then
+      error_exit "Security group $SG_NAME has $inbound_count inbound rule(s). Manual cleanup required: delete security group or remove inbound rules."
+    fi
+
+    success "Reusing existing security group: $SG_NAME (no inbound rules)"
+  else
+    # Create security group
+    SG_ID=$(aws ec2 create-security-group \
+      --group-name "$SG_NAME" \
+      --description "Security group for ephemeral devbox (no inbound rules - SSM only)" \
+      --vpc-id "$VPC_ID" \
+      --tag-specifications "ResourceType=security-group,Tags=[{Key=Name,Value=$SG_NAME},{Key=created-by,Value=devbox}]" \
+      --query "GroupId" \
+      --output text 2>&1)
+
+    if [[ -z "$SG_ID" ]] || echo "$SG_ID" | grep -qi "error"; then
+      error_exit "Failed to create security group: $SG_ID"
+    fi
+
+    success "Created security group: $SG_NAME ($SG_ID)"
+  fi
+}
+
+#######################################
 # Validate all prerequisites in order
 # Checks AWS CLI, credentials, and SSM plugin
 # Exits on first failure (fail-fast)
