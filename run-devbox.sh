@@ -322,6 +322,82 @@ setup_security_group() {
 }
 
 #######################################
+# Resolve subnet ID for instance launch
+# Uses SUBNET_ID from config.env if set, otherwise auto-selects from default VPC
+# Exports SUBNET_ID for use by launch_instance
+#######################################
+resolve_subnet() {
+  # Use configured subnet if available
+  if [[ -n "${SUBNET_ID:-}" ]]; then
+    success "Using configured subnet: $SUBNET_ID"
+    return 0
+  fi
+
+  # Auto-select first subnet from VPC
+  local VPC_ID="${VPC_ID:-}"
+
+  # Get VPC ID if not already set
+  if [[ -z "$VPC_ID" ]]; then
+    VPC_ID=$(aws ec2 describe-vpcs \
+      --filters "Name=isDefault,Values=true" \
+      --query "Vpcs[0].VpcId" \
+      --output text 2>/dev/null || echo "")
+
+    if [[ -z "$VPC_ID" || "$VPC_ID" == "None" ]]; then
+      error_exit "No default VPC found and VPC_ID not set in config.env"
+    fi
+  fi
+
+  # Get first subnet from VPC
+  SUBNET_ID=$(aws ec2 describe-subnets \
+    --filters "Name=vpc-id,Values=$VPC_ID" \
+    --query "Subnets[0].SubnetId" \
+    --output text 2>/dev/null || echo "")
+
+  if [[ -z "$SUBNET_ID" || "$SUBNET_ID" == "None" ]]; then
+    error_exit "No subnets found in VPC $VPC_ID"
+  fi
+
+  success "Auto-selected subnet: $SUBNET_ID"
+  export SUBNET_ID
+}
+
+#######################################
+# Get security group ID for instance launch
+# Retrieves SG_ID from existing devbox-sg security group
+# Exports SG_ID for use by launch_instance
+#######################################
+get_security_group_id() {
+  local SG_NAME="devbox-sg"
+  local VPC_ID="${VPC_ID:-}"
+
+  # Get VPC ID if not set
+  if [[ -z "$VPC_ID" ]]; then
+    VPC_ID=$(aws ec2 describe-vpcs \
+      --filters "Name=isDefault,Values=true" \
+      --query "Vpcs[0].VpcId" \
+      --output text 2>/dev/null || echo "")
+
+    if [[ -z "$VPC_ID" || "$VPC_ID" == "None" ]]; then
+      error_exit "No default VPC found and VPC_ID not set in config.env"
+    fi
+  fi
+
+  # Get security group ID
+  SG_ID=$(aws ec2 describe-security-groups \
+    --filters "Name=group-name,Values=$SG_NAME" "Name=vpc-id,Values=$VPC_ID" \
+    --query "SecurityGroups[0].GroupId" \
+    --output text 2>/dev/null || echo "")
+
+  if [[ -z "$SG_ID" || "$SG_ID" == "None" ]]; then
+    error_exit "Security group $SG_NAME not found. Run setup_iam_and_security first."
+  fi
+
+  success "Using security group: $SG_ID"
+  export SG_ID
+}
+
+#######################################
 # Setup IAM and security resources
 # Orchestrates IAM role, instance profile, and security group setup
 #######################################
