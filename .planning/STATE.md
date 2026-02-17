@@ -8,9 +8,9 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 5 |
-| Current Plan | 1 of 2 |
-| Phase Name | Bootstrap & Configuration |
+| Current Phase | 6 |
+| Current Plan | 1 of 1 |
+| Phase Name | Documentation & Polish |
 | Status | In Progress |
 | Blockers | None |
 
@@ -21,20 +21,20 @@
 | 1 | Foundation & Prerequisites | Complete | 100% |
 | 2 | IAM & Security Setup | Complete | 100% |
 | 3 | Instance Provisioning | Complete | 100% |
-| 4 | SSM Connection & Lifecycle | ✓ Complete | 100% |
-| 5 | Bootstrap & Configuration | In Progress | 50% |
+| 4 | SSM Connection & Lifecycle | Complete | 100% |
+| 5 | Bootstrap & Configuration | Complete | 100% |
 | 6 | Documentation & Polish | Not Started | 0% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-17 | Completed plan 05-02: bootstrap.sh wired into launch_instance, validate_config integrated into load_config |
+| 2026-02-17 | Phase 5 (Bootstrap & Configuration) complete - 100% |
 | 2026-02-17 | Completed plan 05-01: bootstrap.sh and validate_config function |
 | 2026-02-13 | Completed plan 04-01: SSM connection and lifecycle management |
 | 2026-02-13 | Phase 4 (SSM Connection & Lifecycle) complete - 100% |
 | 2026-02-13 | Completed plan 03-01: EC2 instance provisioning with SSM-based AMI lookup |
-| 2026-02-13 | Phase 3 (Instance Provisioning) complete - 100% |
-| 2026-02-13 | Completed plan 02-01: IAM & Security Setup with idempotent resource management |
 
 ## Blockers
 
@@ -44,6 +44,9 @@ None currently.
 
 | Phase | Decision |
 |-------|----------|
+| 05 | Wire bootstrap.sh via file://SCRIPT_DIR path in --user-data for portable absolute path resolution |
+| 05 | Call validate_config inside load_config (not validate_prerequisites) so validation runs after config is sourced |
+| 05 | Use ${PURPOSE:-development} inline in tag-specifications for safe fallback without pre-export requirement |
 | 05 | Use separate bootstrap.sh file (not inline heredoc) for readability and maintainability |
 | 05 | Install Claude Code via curl native installer - npm method is officially deprecated |
 | 05 | Symlink ~/.local/bin/claude to /usr/local/bin/claude for system-wide SSM session access |
@@ -77,6 +80,7 @@ None currently.
 | 03-01 | 128s | 3 | 1 | 2026-02-13 |
 | 04-01 | 133s | 3 | 1 | 2026-02-13 |
 | 05-01 | 109s | 2 | 2 | 2026-02-17 |
+| 05-02 | 121s | 3 | 2 | 2026-02-17 |
 
 ## Notes
 
@@ -86,8 +90,8 @@ None currently.
 
 ## Last Session
 
-- **Last run:** 2026-02-17T22:53:35Z
-- **Stopped at:** Completed 05-01-PLAN.md (bootstrap.sh + validate_config)
+- **Last run:** 2026-02-17T22:57:29Z
+- **Stopped at:** Completed 05-02-PLAN.md (bootstrap wiring + validate_config integration)
 
 ---
 *Last updated: 2026-02-17*
