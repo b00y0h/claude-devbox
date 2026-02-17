@@ -158,6 +158,38 @@ load_config() {
 }
 
 #######################################
+# Validate configuration values
+# Checks required variables and validates formats
+# Exits with error on invalid configuration
+#######################################
+validate_config() {
+  # Check required variables are non-empty
+  local required_vars=("AWS_REGION")
+  for var in "${required_vars[@]}"; do
+    if [[ -z "${!var:-}" ]]; then
+      error_exit "Required config variable '$var' is not set. Edit config.env and set $var."
+    fi
+  done
+
+  # Set defaults for optional tagging variables
+  PURPOSE="${PURPOSE:-development}"
+
+  # Validate INSTANCE_TYPE format (family.size, e.g., t3.medium, m5.xlarge)
+  local instance_type="${INSTANCE_TYPE:-t3.medium}"
+  if [[ ! "$instance_type" =~ ^[a-z][a-z0-9]+\.[a-z0-9]+$ ]]; then
+    error_exit "Invalid INSTANCE_TYPE '${instance_type}'. Expected format: t3.medium, m5.xlarge, etc."
+  fi
+
+  # Validate DISK_GB is a positive integer >= 8
+  local disk_gb="${DISK_GB:-50}"
+  if [[ ! "$disk_gb" =~ ^[0-9]+$ ]] || [[ "$disk_gb" -lt 8 ]]; then
+    error_exit "Invalid DISK_GB '${disk_gb}'. Must be a positive integer >= 8."
+  fi
+
+  success "Configuration validated"
+}
+
+#######################################
 # Setup IAM role for SSM access
 # Creates role with EC2 trust policy and attaches SSM managed policy
 # Idempotent - reuses existing role if found
