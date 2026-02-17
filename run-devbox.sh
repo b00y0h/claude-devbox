@@ -154,6 +154,9 @@ load_config() {
     export AWS_REGION="$region"
   fi
 
+  # Validate all config values before proceeding
+  validate_config
+
   success "Configuration loaded"
 }
 
