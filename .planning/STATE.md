@@ -9,9 +9,9 @@
 | Field | Value |
 |-------|-------|
 | Current Phase | 5 |
-| Current Plan | 0 of 0 |
+| Current Plan | 1 of 2 |
 | Phase Name | Bootstrap & Configuration |
-| Status | Not Started |
+| Status | In Progress |
 | Blockers | None |
 
 ## Phase Progress
@@ -22,13 +22,14 @@
 | 2 | IAM & Security Setup | Complete | 100% |
 | 3 | Instance Provisioning | Complete | 100% |
 | 4 | SSM Connection & Lifecycle | ✓ Complete | 100% |
-| 5 | Bootstrap & Configuration | Not Started | 0% |
+| 5 | Bootstrap & Configuration | In Progress | 50% |
 | 6 | Documentation & Polish | Not Started | 0% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-17 | Completed plan 05-01: bootstrap.sh and validate_config function |
 | 2026-02-13 | Completed plan 04-01: SSM connection and lifecycle management |
 | 2026-02-13 | Phase 4 (SSM Connection & Lifecycle) complete - 100% |
 | 2026-02-13 | Completed plan 03-01: EC2 instance provisioning with SSM-based AMI lookup |
@@ -43,6 +44,11 @@ None currently.
 
 | Phase | Decision |
 |-------|----------|
+| 05 | Use separate bootstrap.sh file (not inline heredoc) for readability and maintainability |
+| 05 | Install Claude Code via curl native installer - npm method is officially deprecated |
+| 05 | Symlink ~/.local/bin/claude to /usr/local/bin/claude for system-wide SSM session access |
+| 05 | validate_config() validates format only for INSTANCE_TYPE and DISK_GB; AWS_REGION non-empty only |
+| 05 | Set PURPOSE default in validate_config so it is always available for tagging |
 | 03 | Use resolve:ssm prefix for dynamic AMI lookup |
 | 03 | Auto-select first subnet from VPC if SUBNET_ID not configured |
 | 03 | Tag both instance and root volume for cost tracking |
@@ -70,6 +76,7 @@ None currently.
 | 02-01 | 103s | 3 | 1 | 2026-02-13 |
 | 03-01 | 128s | 3 | 1 | 2026-02-13 |
 | 04-01 | 133s | 3 | 1 | 2026-02-13 |
+| 05-01 | 109s | 2 | 2 | 2026-02-17 |
 
 ## Notes
 
@@ -79,8 +86,8 @@ None currently.
 
 ## Last Session
 
-- **Last run:** 2026-02-13T22:01:36Z
-- **Stopped at:** Phase 4 complete, Milestone 1 MVP achieved
+- **Last run:** 2026-02-17T22:53:35Z
+- **Stopped at:** Completed 05-01-PLAN.md (bootstrap.sh + validate_config)
 
 ---
 *Last updated: 2026-02-17*
