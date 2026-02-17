@@ -130,6 +130,12 @@ Plans:
 
 **Goal:** Set up the instance with development tools and configuration options.
 
+**Plans:** 2 plans
+
+Plans:
+- [ ] 05-01-PLAN.md - Create bootstrap.sh and validate_config function
+- [ ] 05-02-PLAN.md - Wire user-data into launch and integrate config validation
+
 **Requirements Covered:**
 - BOOT-01: Bootstrap script runs via user-data on first boot
 - BOOT-02: Install baseline tools (git, curl, jq, ripgrep, tmux, build-essential)
