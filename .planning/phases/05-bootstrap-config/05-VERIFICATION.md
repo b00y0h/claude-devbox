@@ -112,7 +112,17 @@ This is not a gap — the phase goal is achieved and the REQUIREMENTS spec (CLI-
 
 ### Gaps Summary
 
-**1 UX gap identified during human verification:**
+**2 UX gaps identified during human verification, 1 bug fixed:**
+
+#### Bug Fixed: Bootstrap HOME unbound and symlink permissions
+
+**Problem:** Bootstrap script failed with `HOME: unbound variable` because user-data context doesn't guarantee HOME is set. Additionally, symlinking to `/root/.local/bin/claude` didn't work because ssm-user can't traverse `/root/`.
+
+**Fix applied:** Commit `6e53114`
+- Added `export HOME="${HOME:-/root}"` at script start
+- Changed from symlink to copy (`cp` + `chmod +x`)
+
+---
 
 #### Gap 1: No Auto-Detect/Resume for Existing Instances
 
@@ -134,6 +144,25 @@ This is not a gap — the phase goal is achieved and the REQUIREMENTS spec (CLI-
 
 ---
 
+#### Gap 2: No Wait for Bootstrap Completion
+
+**Problem:** SSM session starts immediately after instance is running (~9s), but bootstrap takes ~90s. User connects to a shell where tools aren't ready yet.
+
+**User impact:** Confusing UX — user runs `claude --version` and gets "not found" even though everything is working correctly.
+
+**Expected behavior:**
+- After instance reaches running state, poll for bootstrap marker
+- Display: `Waiting for bootstrap to complete...`
+- Once `/var/lib/devbox/bootstrap-complete` exists, proceed to SSM session
+- User gets a fully-ready environment
+
+**Implementation notes:**
+- Add `wait_for_bootstrap()` function after `wait_for_running()`
+- Poll marker file via SSM `run-command` or just wait fixed time + check
+- Only applies to fresh launches, not resume (resumed instances already bootstrapped)
+
+---
+
 All planned artifacts are substantive, all key links are wired, both scripts pass syntax checks, and all commits documented in SUMMARYs exist in the git log:
 
 - Commit `413aad2`: bootstrap.sh creation
@@ -141,8 +170,9 @@ All planned artifacts are substantive, all key links are wired, both scripts pas
 - Commit `598b9da`: --user-data and Purpose tag wired in launch_instance
 - Commit `4d24a7f`: validate_config integrated into load_config
 - Commit `7f9161e`: bootstrap.sh made executable
+- Commit `6e53114`: fix bootstrap HOME and copy vs symlink
 
-The core phase goal "Set up the instance with development tools and configuration options" is achieved. The gap above is a UX enhancement identified during human testing.
+The core phase goal "Set up the instance with development tools and configuration options" is achieved. The gaps above are UX enhancements identified during human testing.
 
 ---
 _Verified: 2026-02-17T23:30:00Z_
