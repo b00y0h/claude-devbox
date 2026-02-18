@@ -14,6 +14,7 @@
 | 4 | SSM Connection & Lifecycle | 7 | ✓ Complete (2026-02-17) |
 | 5 | Bootstrap & Configuration | 8 | Pending |
 | 6 | Documentation & Polish | 4 | Pending |
+| 7 | Instance Management | 0 | Pending |
 
 ---
 
@@ -207,5 +208,31 @@ Phase 6 (Documentation)
 - **M2 (End of Phase 6):** v1 Complete — All requirements implemented and documented
 
 ---
+
+## Phase 7: Instance Management
+
+**Goal:** Enable users to discover existing devbox instances, connect to or resume them, and terminate instances they no longer need.
+
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 7 to break down)
+
+**Requirements Covered:**
+- (New) List existing devbox instances by tag
+- (New) Connect to running instance or resume stopped instance
+- (New) Terminate/remove instances
+- (New) Wait for bootstrap completion before connecting
+
+**Success Criteria:**
+1. Running `./run-devbox.sh` with existing devbox instances shows list and prompts for action
+2. User can select a running instance to connect to (skips launch)
+3. User can select a stopped instance to resume
+4. User can terminate an instance from the list
+5. Fresh launches wait for bootstrap completion before starting session
+
+**Dependencies:** Phase 5 (requires bootstrap marker for completion detection)
+
+---
 *Created: 2026-02-13*
-*Last updated: 2026-02-17 (Phase 4 complete - Milestone 1 MVP achieved)*
+*Last updated: 2026-02-18 (Phase 7 added for instance management)*
