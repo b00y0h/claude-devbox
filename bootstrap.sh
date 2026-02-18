@@ -6,6 +6,9 @@
 
 set -Eeuo pipefail
 
+# Ensure HOME is set (user-data context doesn't guarantee it)
+export HOME="${HOME:-/root}"
+
 MARKER_DIR="/var/lib/devbox"
 MARKER_FILE="/var/lib/devbox/bootstrap-complete"
 LOG_PREFIX="[devbox-bootstrap]"
@@ -32,9 +35,11 @@ log "Installing Claude Code..."
 curl -fsSL https://claude.ai/install.sh | bash
 
 # Make claude available system-wide (installer puts it in ~/.local/bin)
+# Copy instead of symlink - /root/.local/bin isn't accessible to ssm-user
 if [[ -f "$HOME/.local/bin/claude" ]]; then
-  ln -sf "$HOME/.local/bin/claude" /usr/local/bin/claude
-  log "Claude Code symlinked to /usr/local/bin/claude"
+  cp "$HOME/.local/bin/claude" /usr/local/bin/claude
+  chmod +x /usr/local/bin/claude
+  log "Claude Code copied to /usr/local/bin/claude"
 fi
 
 # Verify installations
