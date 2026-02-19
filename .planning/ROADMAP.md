@@ -17,6 +17,7 @@
 | 7 | Instance Management | 4 | ✓ Complete (2026-02-19) |
 | 8 | VPC Selection Menu | 3 | ✓ Complete (2026-02-19) |
 | 9 | Instance Naming | 3 | ✓ Complete (2026-02-19) |
+| 10 | Menu Display Formatting | 2 | ✓ Complete (2026-02-19) |
 
 ---
 
@@ -290,5 +291,27 @@ Plans:
 **Dependencies:** Phase 3 (requires instance provisioning)
 
 ---
+
+## Phase 10: Menu Display Formatting
+
+**Goal:** Improve instance menu display to show options vertically instead of wrapping horizontally, making selection clearer.
+
+**Plans:** 1 plan
+
+Plans:
+- [x] 10-01-PLAN.md - Fix menu display formatting for better readability
+
+**Requirements Covered:**
+- (New) Menu options display vertically, one per line
+- (New) Consistent formatting across all menu states
+
+**Success Criteria:**
+1. Menu options display one per line (not wrapped horizontally)
+2. Instance list remains readable with long instance names
+3. All menu states (with instances, empty, terminate sub-menu) format consistently
+
+**Dependencies:** Phase 7 (requires instance menu)
+
+---
 *Created: 2026-02-13*
-*Last updated: 2026-02-19 (Phase 9 complete)*
+*Last updated: 2026-02-19 (Phase 10 added)*
