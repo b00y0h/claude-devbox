@@ -8,10 +8,10 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 6 |
-| Current Plan | 1 of 1 |
-| Phase Name | Documentation & Polish |
-| Status | Complete |
+| Current Phase | 8 |
+| Current Plan | 1 of 2 |
+| Phase Name | VPC Selection Menu |
+| Status | In Progress |
 | Blockers | None |
 
 ## Phase Progress
@@ -25,11 +25,14 @@
 | 5 | Bootstrap & Configuration | Complete | 100% |
 | 6 | Documentation & Polish | Complete | 100% |
 | 7 | Instance Management | Complete | 100% |
+| 8 | VPC Selection Menu | In Progress | 50% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-19 | Completed plan 08-01: VPC discovery (list_available_vpcs) and SSM connectivity validation (check_vpc_dns_support, check_vpc_ssm_endpoints, check_vpc_nat_gateway, check_vpc_internet_gateway, check_vpc_ssm_connectivity) |
+| 2026-02-19 | Phase 8 added: VPC Selection Menu |
 | 2026-02-19 | Completed plan 06-01: README.md with prerequisites, configuration table (8 vars), private subnet VPC endpoint guide, troubleshooting (7 exact errors) |
 | 2026-02-19 | Phase 6 (Documentation & Polish) complete - 100% |
 | 2026-02-19 | Completed plan 07-02: bootstrap wait (wait_for_bootstrap) and instance termination (terminate_instance) with typed confirmation |
@@ -85,6 +88,8 @@ None currently.
 | 06 | Document AWS_PROFILE as env var only (not config.env) with explicit note it is not configurable via config file |
 | 06 | Private subnet section ordered Mode C (simplest) to Mode A (recommended) so simple cases come first |
 | 06 | Troubleshooting headers use exact error_exit() strings for Ctrl+F discoverability |
+- [Phase 08]: Use JMESPath contains() instead of service-name filter on describe-vpc-endpoints to avoid documented AWS CLI bug #8391
+- [Phase 08]: check_vpc_ssm_connectivity returns type string (endpoints/NAT/IGW) not boolean to enable labeled display in VPC menu
 
 ## Performance Metrics
 
@@ -100,6 +105,7 @@ None currently.
 | 07-01 | 95s | 3 | 1 | 2026-02-19 |
 | 07-02 | 80s | 3 | 1 | 2026-02-19 |
 | 06-01 | 127s | 3 | 1 | 2026-02-19 |
+| Phase 08 P01 | 66 | 3 tasks | 1 files |
 
 ## Notes
 
@@ -110,7 +116,7 @@ None currently.
 ## Last Session
 
 - **Last run:** 2026-02-19T14:44:37Z
-- **Stopped at:** Completed 06-01-PLAN.md (README documentation)
+- **Stopped at:** Completed 08-01-PLAN.md (VPC discovery and SSM connectivity helper functions)
 
 ---
 *Last updated: 2026-02-19*
