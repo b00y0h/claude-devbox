@@ -38,11 +38,28 @@ Secure, ephemeral dev environments with zero inbound ports — if SSM connection
 
 ### Active
 
+**v1.1 — Developer Workflow Enhancement**
+
+- [ ] Idle detection and auto-shutdown (configurable timeout)
+- [ ] Pricing display after session ends (runtime × hourly rate)
+- [ ] Git-based project sync (detect remote from CWD, clone on instance)
+- [ ] SSM port forwarding for local dev (web servers, MongoDB)
+
+**Future (unscheduled)**
+
 - [ ] Optional tooling toggles (Docker, Node.js, Python)
 - [ ] Spot instance support for cost savings
-- [ ] Idle detection and auto-shutdown
 - [ ] Session logging to CloudWatch/S3
-- [ ] Port forwarding for local access to remote services
+
+## Current Milestone: v1.1 Developer Workflow
+
+**Goal:** Enable full local development workflow on remote instance — sync code, access services, track costs, auto-manage idle resources.
+
+**Target features:**
+- Idle auto-shutdown with terminal activity detection
+- Session cost display after disconnect
+- Git clone from current directory's remote
+- SSM port forwarding for web + database access
 
 ### Out of Scope
 
@@ -86,4 +103,4 @@ Core features: launch → bootstrap → connect → auto-stop lifecycle.
 | Bootstrap marker file | Enables wait_for_bootstrap to know when ready | ✓ Good |
 
 ---
-*Last updated: 2026-02-19 after v1.0 milestone*
+*Last updated: 2026-02-19 after starting v1.1 milestone*
