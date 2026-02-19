@@ -529,6 +529,89 @@ check_vpc_ssm_connectivity() {
 }
 
 #######################################
+# Display interactive menu of SSM-compatible VPCs
+# Filters VPCs by DNS support and SSM connectivity
+# Auto-selects if only one compatible VPC; shows numbered select menu if multiple
+# Sets global VPC_ID on selection
+# Returns:
+#   exits with error if no compatible VPCs found
+#######################################
+show_vpc_menu() {
+  local -a vpc_ids=()
+  local -a vpc_labels=()
+
+  echo "Scanning VPCs for SSM compatibility..."
+
+  while IFS=$'\t' read -r vid cidr is_default name; do
+    [[ -z "$vid" ]] && continue
+    [[ "$name" == "None" || -z "$name" ]] && name="(unnamed)"
+    [[ "$is_default" == "True" ]] && name="$name [default]"
+
+    # DNS support check (required for SSM)
+    if ! check_vpc_dns_support "$vid"; then
+      continue
+    fi
+
+    # SSM connectivity check - returns connectivity type or empty
+    local conn_type
+    conn_type=$(check_vpc_ssm_connectivity "$vid")
+    if [[ -z "$conn_type" ]]; then
+      continue
+    fi
+
+    local label="${name} (${vid}) ${cidr} [SSM via ${conn_type}]"
+    vpc_ids+=("$vid")
+    vpc_labels+=("$label")
+  done < <(list_available_vpcs)
+
+  # Handle empty list
+  if [[ ${#vpc_ids[@]} -eq 0 ]]; then
+    error_exit "No VPCs found with DNS support and SSM connectivity. Configure VPC endpoints or NAT gateway, or set VPC_ID manually in config.env."
+  fi
+
+  # Auto-select if only one option
+  if [[ ${#vpc_ids[@]} -eq 1 ]]; then
+    success "Auto-selected only available VPC: ${vpc_labels[0]}"
+    VPC_ID="${vpc_ids[0]}"
+    export VPC_ID
+    return 0
+  fi
+
+  # Multiple VPCs - show selection menu
+  echo
+  echo "Select a VPC for the devbox instance:"
+  echo
+
+  local PS3="Select VPC: "
+  select choice in "${vpc_labels[@]}"; do
+    local idx=$((REPLY - 1))
+    if [[ $idx -ge 0 && $idx -lt ${#vpc_ids[@]} ]]; then
+      VPC_ID="${vpc_ids[$idx]}"
+      export VPC_ID
+      success "Selected VPC: ${vpc_labels[$idx]}"
+      return 0
+    fi
+    echo "Invalid selection. Enter 1-${#vpc_ids[@]}"
+  done
+}
+
+#######################################
+# Select VPC if not already configured
+# No-op if VPC_ID is already set in config.env
+# Calls show_vpc_menu for interactive selection otherwise
+#######################################
+select_vpc_if_needed() {
+  # If VPC_ID is already configured, use it directly
+  if [[ -n "${VPC_ID:-}" ]]; then
+    success "Using configured VPC: $VPC_ID"
+    return 0
+  fi
+
+  # No VPC configured - show selection menu
+  show_vpc_menu
+}
+
+#######################################
 # Display interactive menu of existing devbox instances
 # Lets user choose: connect to existing, launch new, or quit
 # Sets globals on successful instance selection:
