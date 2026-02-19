@@ -16,7 +16,7 @@
 | 6 | Documentation & Polish | 4 | ✓ Complete (2026-02-19) |
 | 7 | Instance Management | 4 | ✓ Complete (2026-02-19) |
 | 8 | VPC Selection Menu | 3 | ✓ Complete (2026-02-19) |
-| 9 | Instance Naming | 3 | Pending |
+| 9 | Instance Naming | 3 | ✓ Complete (2026-02-19) |
 
 ---
 
@@ -275,7 +275,7 @@ Plans:
 **Plans:** 1 plan
 
 Plans:
-- [ ] 09-01-PLAN.md - Add build_instance_name() helper and update config.env.example documentation
+- [x] 09-01-PLAN.md - Add build_instance_name() helper and update config.env.example documentation
 
 **Requirements Covered:**
 - (New) Include username/owner in instance Name tag
@@ -291,4 +291,4 @@ Plans:
 
 ---
 *Created: 2026-02-13*
-*Last updated: 2026-02-19 (Phase 9 planned)*
+*Last updated: 2026-02-19 (Phase 9 complete)*
