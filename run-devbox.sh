@@ -752,28 +752,46 @@ validate_prerequisites() {
 # Main script execution
 #######################################
 main() {
-  local mode="${1:-launch}"
+  local mode="${1:-auto}"
   local instance_id="${2:-}"
 
-  # Handle resume mode
+  # Handle explicit resume mode (unchanged)
   if [[ "$mode" == "resume" ]]; then
     if [[ -z "$instance_id" ]]; then
       error_exit "Usage: $0 resume <instance-id>"
     fi
-
     validate_prerequisites
-
     echo
     resume_instance "$instance_id"
     return 0
   fi
 
-  # Default launch workflow
+  # Prerequisite checks first (loads config including AWS_REGION)
   validate_prerequisites
 
   echo ""
   success "All prerequisites validated"
 
+  # Auto-detect: check for existing instances
+  if show_instance_menu; then
+    # User selected an existing instance
+    echo
+    echo "Selected: $SELECTED_INSTANCE_LABEL"
+    echo
+
+    if [[ "$SELECTED_INSTANCE_STATE" == "running" ]]; then
+      # Connect to running instance
+      wait_for_ssm_agent "$SELECTED_INSTANCE_ID"
+      setup_lifecycle_traps "$SELECTED_INSTANCE_ID"
+      start_ssm_session "$SELECTED_INSTANCE_ID"
+    else
+      # Resume stopped instance (uses existing resume_instance function)
+      resume_instance "$SELECTED_INSTANCE_ID"
+    fi
+    return 0
+  fi
+
+  # No instances or user chose "Launch new" -> normal launch flow
   echo
   setup_iam_and_security
 
