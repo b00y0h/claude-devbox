@@ -814,8 +814,8 @@ launch_instance() {
     --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=${disk_gb},VolumeType=gp3,DeleteOnTermination=true}" \
     --user-data file://"${SCRIPT_DIR}/bootstrap.sh" \
     --tag-specifications \
-      "ResourceType=instance,Tags=[{Key=Name,Value=${instance_name}},{Key=Owner,Value=${owner}},{Key=Purpose,Value=${PURPOSE:-development}},{Key=created-at,Value=${created_at}}]" \
-      "ResourceType=volume,Tags=[{Key=Name,Value=${instance_name}-root},{Key=Owner,Value=${owner}}]" \
+      "ResourceType=instance,Tags=[{Key=Name,Value=${instance_name}},{Key=Owner,Value=${owner}},{Key=Purpose,Value=${PURPOSE:-development}},{Key=created-at,Value=${created_at}},{Key=created-by,Value=devbox}]" \
+      "ResourceType=volume,Tags=[{Key=Name,Value=${instance_name}-root},{Key=Owner,Value=${owner}},{Key=created-by,Value=devbox}]" \
     --no-associate-public-ip-address \
     --query "Instances[0].InstanceId" \
     --output text)
