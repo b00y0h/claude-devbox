@@ -8,9 +8,9 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 9 |
+| Current Phase | 10 |
 | Current Plan | 1 of 1 |
-| Phase Name | Instance Naming |
+| Phase Name | Menu Display Formatting |
 | Status | Complete |
 | Blockers | None |
 
@@ -27,11 +27,14 @@
 | 7 | Instance Management | Complete | 100% |
 | 8 | VPC Selection Menu | Complete | 100% |
 | 9 | Instance Naming | Complete | 100% |
+| 10 | Menu Display Formatting | Complete | 100% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-19 | Completed plan 10-01: print_menu() helper and vertical menu display for all menus (instance, VPC, terminate) - Phase 10 complete |
+| 2026-02-19 | Phase 10 added: Menu Display Formatting (vertical options instead of horizontal wrap) |
 | 2026-02-19 | Completed plan 09-01: build_instance_name() with devbox-OWNER-PROJECT format, wired into launch_instance() - Phase 9 complete |
 | 2026-02-19 | Phase 9 added: Instance Naming (user + project identifiers) |
 | 2026-02-19 | Completed plan 08-02: VPC selection menu (show_vpc_menu, select_vpc_if_needed) wired into main() - Phase 8 complete |
@@ -57,6 +60,10 @@ None currently.
 
 | Phase | Decision |
 |-------|----------|
+| 10 | Use bash nameref (local -n) for generic array printing in print_menu() |
+| 10 | Replace bash select with while/read loops for vertical display control |
+| 10 | Add numeric input validation before processing selections |
+| 10 | Maintain consistent prompt format: "Select action [1-N]:" |
 | 09 | Use ${OWNER:-$USER} for zero-config owner detection; works without any config, improves with OWNER set |
 | 09 | Use inline ${INSTANCE_NAME:-$(build_instance_name)} substitution rather than two-step for cleaner override pattern |
 | 09 | Sanitize owner/project with tr+sed: lowercase, non-alphanumeric to hyphen, trim leading/trailing hyphens |
@@ -117,6 +124,7 @@ None currently.
 | 08-01 | 66s | 3 | 1 | 2026-02-19 |
 | 08-02 | 67s | 3 | 1 | 2026-02-19 |
 | 09-01 | 180s | 2 | 2 | 2026-02-19 |
+| 10-01 | 116s | 3 | 1 | 2026-02-19 |
 
 ## Notes
 
@@ -126,8 +134,8 @@ None currently.
 
 ## Last Session
 
-- **Last run:** 2026-02-19T18:52:00Z
-- **Stopped at:** Completed 09-01-PLAN.md (build_instance_name() with devbox-OWNER-PROJECT auto-naming) - Phase 9 complete
+- **Last run:** 2026-02-19T19:48:01Z
+- **Stopped at:** Completed 10-01-PLAN.md (print_menu() helper and vertical menu display for all menus) - Phase 10 complete
 
 ---
 *Last updated: 2026-02-19*
