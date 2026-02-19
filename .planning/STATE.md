@@ -9,9 +9,9 @@
 | Field | Value |
 |-------|-------|
 | Current Phase | 7 |
-| Current Plan | 1 of 2 |
+| Current Plan | 2 of 2 |
 | Phase Name | Instance Management |
-| Status | In Progress |
+| Status | Complete |
 | Blockers | None |
 
 ## Phase Progress
@@ -24,12 +24,14 @@
 | 4 | SSM Connection & Lifecycle | Complete | 100% |
 | 5 | Bootstrap & Configuration | Complete | 100% |
 | 6 | Documentation & Polish | Not Started | 0% |
-| 7 | Instance Management | In Progress | 50% |
+| 7 | Instance Management | Complete | 100% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-19 | Completed plan 07-02: bootstrap wait (wait_for_bootstrap) and instance termination (terminate_instance) with typed confirmation |
+| 2026-02-19 | Phase 7 (Instance Management) complete - 100% |
 | 2026-02-19 | Completed plan 07-01: instance discovery (list_devbox_instances) and interactive menu (show_instance_menu) wired into main() |
 | 2026-02-17 | Completed plan 05-02: bootstrap.sh wired into launch_instance, validate_config integrated into load_config |
 | 2026-02-17 | Phase 5 (Bootstrap & Configuration) complete - 100% |
@@ -75,6 +77,9 @@ None currently.
 - [Phase 04]: Use exponential backoff (1s→2s→4s...16s) for SSM agent polling with 120s timeout
 - [Phase 04]: Configure single EXIT trap that handles all cleanup scenarios (exit/Ctrl+C/Ctrl+D)
 - [Phase 04]: Fire-and-forget stop-instances (don't wait for stopped state)
+- [Phase 07]: SSM agent must be online before wait_for_bootstrap (send-command requires registered agent)
+- [Phase 07]: 15s poll interval for bootstrap check to avoid SSM API throttling during 10-min bootstrap window
+- [Phase 07]: Typed full instance ID confirmation for termination (stronger than yes/no for irreversible ops)
 
 ## Performance Metrics
 
@@ -88,6 +93,7 @@ None currently.
 | 05-01 | 109s | 2 | 2 | 2026-02-17 |
 | 05-02 | 121s | 3 | 2 | 2026-02-17 |
 | 07-01 | 95s | 3 | 1 | 2026-02-19 |
+| 07-02 | 80s | 3 | 1 | 2026-02-19 |
 
 ## Notes
 
@@ -98,7 +104,7 @@ None currently.
 ## Last Session
 
 - **Last run:** 2026-02-19T14:17:39Z
-- **Stopped at:** Completed 07-01-PLAN.md (instance discovery + menu + main routing)
+- **Stopped at:** Completed 07-02-PLAN.md (bootstrap wait + termination)
 
 ---
 *Last updated: 2026-02-19*
