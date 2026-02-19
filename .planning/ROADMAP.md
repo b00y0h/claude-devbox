@@ -162,6 +162,11 @@ Plans:
 
 **Goal:** Complete documentation and ensure production-ready user experience.
 
+**Plans:** 1 plan
+
+Plans:
+- [ ] 06-01-PLAN.md - Create comprehensive README.md with Prerequisites, Configuration, Private Subnet Setup, Usage, and Troubleshooting sections
+
 **Requirements Covered:**
 - DOCS-01: README documents prerequisites (AWS CLI, session-manager-plugin)
 - DOCS-02: README documents configuration options
