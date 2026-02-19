@@ -193,6 +193,29 @@ validate_config() {
 }
 
 #######################################
+# Build composite instance name from owner and project folder
+# Format: devbox-<owner>-<project>
+# Sanitized: lowercase, alphanumeric + hyphen only
+# Outputs:
+#   Composite name string on stdout
+#######################################
+build_instance_name() {
+  local owner="${OWNER:-$USER}"
+  local project_folder
+  project_folder="$(basename "${SCRIPT_DIR}")"
+
+  # Sanitize: lowercase, non-alphanumeric (except hyphen) -> hyphen, trim hyphens
+  owner="$(echo "${owner}" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9-' '-' | sed 's/^-//;s/-$//')"
+  project_folder="$(echo "${project_folder}" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9-' '-' | sed 's/^-//;s/-$//')"
+
+  # Fallback for empty strings
+  owner="${owner:-unknown}"
+  project_folder="${project_folder:-devbox}"
+
+  echo "devbox-${owner}-${project_folder}"
+}
+
+#######################################
 # Setup IAM role for SSM access
 # Creates role with EC2 trust policy and attaches SSM managed policy
 # Idempotent - reuses existing role if found
@@ -794,7 +817,7 @@ get_security_group_id() {
 # Outputs instance ID
 #######################################
 launch_instance() {
-  local instance_name="${INSTANCE_NAME:-devbox}"
+  local instance_name="${INSTANCE_NAME:-$(build_instance_name)}"
   local instance_type="${INSTANCE_TYPE:-t3.medium}"
   local disk_gb="${DISK_GB:-50}"
   local owner="${OWNER:-$USER}"
