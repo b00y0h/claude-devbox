@@ -8,9 +8,9 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 6 |
-| Current Plan | 1 of 1 |
-| Phase Name | Documentation & Polish |
+| Current Phase | 7 |
+| Current Plan | 1 of 2 |
+| Phase Name | Instance Management |
 | Status | In Progress |
 | Blockers | None |
 
@@ -24,11 +24,13 @@
 | 4 | SSM Connection & Lifecycle | Complete | 100% |
 | 5 | Bootstrap & Configuration | Complete | 100% |
 | 6 | Documentation & Polish | Not Started | 0% |
+| 7 | Instance Management | In Progress | 50% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-19 | Completed plan 07-01: instance discovery (list_devbox_instances) and interactive menu (show_instance_menu) wired into main() |
 | 2026-02-17 | Completed plan 05-02: bootstrap.sh wired into launch_instance, validate_config integrated into load_config |
 | 2026-02-17 | Phase 5 (Bootstrap & Configuration) complete - 100% |
 | 2026-02-17 | Completed plan 05-01: bootstrap.sh and validate_config function |
@@ -44,6 +46,10 @@ None currently.
 
 | Phase | Decision |
 |-------|----------|
+| 07 | Use return code from show_instance_menu to decide launch vs connect (0=selected, 1=no-instances/launch-new) |
+| 07 | Set globals SELECTED_INSTANCE_ID/STATE/LABEL inside select loop for main() routing |
+| 07 | Change main() default mode from launch to auto to trigger discovery flow |
+| 07 | Truncate LaunchTime at T for date-only display in menu labels |
 | 05 | Wire bootstrap.sh via file://SCRIPT_DIR path in --user-data for portable absolute path resolution |
 | 05 | Call validate_config inside load_config (not validate_prerequisites) so validation runs after config is sourced |
 | 05 | Use ${PURPOSE:-development} inline in tag-specifications for safe fallback without pre-export requirement |
@@ -81,6 +87,7 @@ None currently.
 | 04-01 | 133s | 3 | 1 | 2026-02-13 |
 | 05-01 | 109s | 2 | 2 | 2026-02-17 |
 | 05-02 | 121s | 3 | 2 | 2026-02-17 |
+| 07-01 | 95s | 3 | 1 | 2026-02-19 |
 
 ## Notes
 
@@ -90,8 +97,8 @@ None currently.
 
 ## Last Session
 
-- **Last run:** 2026-02-17T22:57:29Z
-- **Stopped at:** Completed 05-02-PLAN.md (bootstrap wiring + validate_config integration)
+- **Last run:** 2026-02-19T14:17:39Z
+- **Stopped at:** Completed 07-01-PLAN.md (instance discovery + menu + main routing)
 
 ---
-*Last updated: 2026-02-17*
+*Last updated: 2026-02-19*
