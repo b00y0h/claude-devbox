@@ -415,6 +415,78 @@ list_devbox_instances() {
 }
 
 #######################################
+# Display interactive menu of existing devbox instances
+# Lets user choose: connect to existing, launch new, or quit
+# Sets globals on successful instance selection:
+#   SELECTED_INSTANCE_ID, SELECTED_INSTANCE_STATE, SELECTED_INSTANCE_LABEL
+# Returns:
+#   0 if user selected an existing instance
+#   1 if no instances exist or user chose "Launch new instance"
+#   exits 0 if user chose "Quit"
+#######################################
+show_instance_menu() {
+  local -a instance_ids=()
+  local -a instance_labels=()
+  local -a instance_states=()
+
+  # Build arrays from list_devbox_instances output
+  while IFS=$'\t' read -r iid state name launched_at; do
+    [[ -z "$iid" ]] && continue
+    # Handle missing Name tag (JMESPath returns "None")
+    [[ "$name" == "None" || -z "$name" ]] && name="(unnamed)"
+    local label="${name} (${iid}) [${state}] launched ${launched_at%T*}"
+    instance_ids+=("$iid")
+    instance_labels+=("$label")
+    instance_states+=("$state")
+  done < <(list_devbox_instances)
+
+  # If no instances, return 1 to signal launch flow
+  if [[ ${#instance_ids[@]} -eq 0 ]]; then
+    return 1
+  fi
+
+  echo "Found ${#instance_ids[@]} existing devbox instance(s):"
+  echo
+
+  # Build menu options
+  local -a options=()
+  for label in "${instance_labels[@]}"; do
+    options+=("Connect: $label")
+  done
+  options+=("Launch new instance")
+  options+=("Quit")
+
+  # Display menu
+  local PS3="Select action: "
+  select choice in "${options[@]}"; do
+    case "$REPLY" in
+      [1-9]|[1-9][0-9])
+        local idx=$((REPLY - 1))
+        if [[ $idx -lt ${#instance_ids[@]} ]]; then
+          SELECTED_INSTANCE_ID="${instance_ids[$idx]}"
+          SELECTED_INSTANCE_STATE="${instance_states[$idx]}"
+          SELECTED_INSTANCE_LABEL="${instance_labels[$idx]}"
+          return 0
+        fi
+        echo "Invalid selection. Enter 1-$((${#options[@]}))"
+        ;;
+      $((${#instance_ids[@]} + 1)))
+        # Launch new instance
+        return 1
+        ;;
+      $((${#instance_ids[@]} + 2)))
+        # Quit
+        echo "Exiting."
+        exit 0
+        ;;
+      *)
+        echo "Invalid selection. Enter 1-$((${#options[@]}))"
+        ;;
+    esac
+  done
+}
+
+#######################################
 # Get security group ID for instance launch
 # Retrieves SG_ID from existing devbox-sg security group
 # Exports SG_ID for use by launch_instance
