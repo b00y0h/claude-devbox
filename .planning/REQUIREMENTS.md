@@ -73,27 +73,33 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PRICE-01 | TBD | Pending |
-| PRICE-02 | TBD | Pending |
-| PRICE-03 | TBD | Pending |
-| PORT-01 | TBD | Pending |
-| PORT-02 | TBD | Pending |
-| PORT-03 | TBD | Pending |
-| PORT-04 | TBD | Pending |
-| IDLE-01 | TBD | Pending |
-| IDLE-02 | TBD | Pending |
-| IDLE-03 | TBD | Pending |
-| IDLE-04 | TBD | Pending |
-| GIT-01 | TBD | Pending |
-| GIT-02 | TBD | Pending |
-| GIT-03 | TBD | Pending |
-| GIT-04 | TBD | Pending |
+| PRICE-01 | Phase 11 | Pending |
+| PRICE-02 | Phase 11 | Pending |
+| PRICE-03 | Phase 11 | Pending |
+| PORT-01 | Phase 12 | Pending |
+| PORT-02 | Phase 12 | Pending |
+| PORT-03 | Phase 12 | Pending |
+| PORT-04 | Phase 12 | Pending |
+| IDLE-01 | Phase 13 | Pending |
+| IDLE-02 | Phase 13 | Pending |
+| IDLE-03 | Phase 13 | Pending |
+| IDLE-04 | Phase 13 | Pending |
+| GIT-01 | Phase 14 | Pending |
+| GIT-02 | Phase 14 | Pending |
+| GIT-03 | Phase 14 | Pending |
+| GIT-04 | Phase 14 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 15 total
-- Mapped to phases: 0
-- Unmapped: 15 (pending roadmap creation)
+- Mapped to phases: 15 (100% coverage)
+- Unmapped: 0
+
+**Phase breakdown:**
+- Phase 11 (Pricing Display): 3 requirements
+- Phase 12 (SSM Port Forwarding): 4 requirements
+- Phase 13 (Idle Auto-Shutdown): 4 requirements
+- Phase 14 (Git Sync): 4 requirements
 
 ---
 *Requirements defined: 2026-02-19*
-*Last updated: 2026-02-19 after initial definition*
+*Last updated: 2026-02-19 after roadmap creation*
