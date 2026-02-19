@@ -12,9 +12,9 @@
 | 2 | IAM & Security Setup | 3 | ✓ Complete (2026-02-13) |
 | 3 | Instance Provisioning | 5 | ✓ Complete (2026-02-13) |
 | 4 | SSM Connection & Lifecycle | 7 | ✓ Complete (2026-02-17) |
-| 5 | Bootstrap & Configuration | 8 | Pending |
+| 5 | Bootstrap & Configuration | 8 | ✓ Complete (2026-02-17) |
 | 6 | Documentation & Polish | 4 | Pending |
-| 7 | Instance Management | 0 | Pending |
+| 7 | Instance Management | 4 | ✓ Complete (2026-02-19) |
 
 ---
 
@@ -134,8 +134,8 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 05-01-PLAN.md - Create bootstrap.sh and validate_config function
-- [ ] 05-02-PLAN.md - Wire user-data into launch and integrate config validation
+- [x] 05-01-PLAN.md - Create bootstrap.sh and validate_config function
+- [x] 05-02-PLAN.md - Wire user-data into launch and integrate config validation
 
 **Requirements Covered:**
 - BOOT-01: Bootstrap script runs via user-data on first boot
@@ -216,8 +216,8 @@ Phase 6 (Documentation)
 **Plans:** 2 plans
 
 Plans:
-- [ ] 07-01-PLAN.md - Instance discovery and interactive menu (list_devbox_instances, show_instance_menu, main routing)
-- [ ] 07-02-PLAN.md - Bootstrap completion detection and instance termination (wait_for_bootstrap, terminate_instance)
+- [x] 07-01-PLAN.md - Instance discovery and interactive menu (list_devbox_instances, show_instance_menu, main routing)
+- [x] 07-02-PLAN.md - Bootstrap completion detection and instance termination (wait_for_bootstrap, terminate_instance)
 
 **Requirements Covered:**
 - (New) List existing devbox instances by tag
@@ -236,4 +236,4 @@ Plans:
 
 ---
 *Created: 2026-02-13*
-*Last updated: 2026-02-18 (Phase 7 added for instance management)*
+*Last updated: 2026-02-19 (Phase 7 complete)*
