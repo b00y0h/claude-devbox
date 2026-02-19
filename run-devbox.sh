@@ -1197,8 +1197,8 @@ main() {
 
   # Auto-detect: check for existing instances
   local menu_result
-  show_instance_menu
-  menu_result=$?
+  # Note: capture exit code on same line to prevent set -e from triggering on non-zero return
+  show_instance_menu && menu_result=0 || menu_result=$?
 
   case "$menu_result" in
     0)
