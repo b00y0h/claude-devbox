@@ -52,6 +52,21 @@ warning() {
 }
 
 #######################################
+# Print menu options vertically with numbered prefixes
+# Arguments:
+#   Array name (by reference) containing menu options
+# Outputs:
+#   Numbered menu options, one per line with 2-space indent
+#######################################
+print_menu() {
+  local -n options_ref="$1"
+  local i
+  for i in "${!options_ref[@]}"; do
+    printf "  %d) %s\n" "$((i + 1))" "${options_ref[$i]}"
+  done
+}
+
+#######################################
 # Check if AWS CLI is installed
 # Exits with error if not found
 #######################################
