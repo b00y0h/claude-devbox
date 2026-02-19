@@ -429,6 +429,27 @@ list_available_vpcs() {
 }
 
 #######################################
+# Check if a VPC has DNS support enabled
+# Arguments:
+#   vpc_id: VPC ID to check
+# Returns:
+#   0 (true) if DNS support is enabled, 1 (false) otherwise
+# Note: describe-vpcs does NOT include DNS attributes; requires
+#   separate describe-vpc-attribute call per VPC
+#######################################
+check_vpc_dns_support() {
+  local vpc_id="$1"
+  local dns_support
+  dns_support=$(aws ec2 describe-vpc-attribute \
+    --vpc-id "$vpc_id" \
+    --attribute enableDnsSupport \
+    --query "EnableDnsSupport.Value" \
+    --output text \
+    --region "${AWS_REGION}" 2>/dev/null || echo "false")
+  [[ "$dns_support" == "True" || "$dns_support" == "true" ]]
+}
+
+#######################################
 # Display interactive menu of existing devbox instances
 # Lets user choose: connect to existing, launch new, or quit
 # Sets globals on successful instance selection:
