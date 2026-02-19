@@ -15,6 +15,7 @@
 | 5 | Bootstrap & Configuration | 8 | ✓ Complete (2026-02-17) |
 | 6 | Documentation & Polish | 4 | Pending |
 | 7 | Instance Management | 4 | ✓ Complete (2026-02-19) |
+| 8 | VPC Selection Menu | 3 | Pending |
 
 ---
 
@@ -240,5 +241,30 @@ Plans:
 **Dependencies:** Phase 5 (requires bootstrap marker for completion detection)
 
 ---
+
+## Phase 8: VPC Selection Menu
+
+**Goal:** Present users with a list of VPCs that meet SSM requirements instead of requiring manual VPC_ID configuration.
+
+**Plans:** 2 plans
+
+Plans:
+- [ ] 08-01-PLAN.md - VPC discovery helpers and SSM connectivity validation functions
+- [ ] 08-02-PLAN.md - VPC selection menu and main() integration
+
+**Requirements Covered:**
+- (New) List VPCs with DNS support enabled
+- (New) Filter VPCs that can support SSM connectivity
+- (New) Interactive VPC selection menu
+
+**Success Criteria:**
+1. Script lists available VPCs with DNS settings
+2. User can select a VPC from the list
+3. Script validates VPC has required SSM connectivity (endpoints or NAT)
+4. Selected VPC is used for instance launch
+
+**Dependencies:** Phase 2 (requires VPC/security group setup)
+
+---
 *Created: 2026-02-13*
-*Last updated: 2026-02-19 (Phase 7 complete)*
+*Last updated: 2026-02-19 (Phase 8 added)*
