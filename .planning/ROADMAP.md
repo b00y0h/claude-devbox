@@ -16,6 +16,7 @@
 | 6 | Documentation & Polish | 4 | ✓ Complete (2026-02-19) |
 | 7 | Instance Management | 4 | ✓ Complete (2026-02-19) |
 | 8 | VPC Selection Menu | 3 | ✓ Complete (2026-02-19) |
+| 9 | Instance Naming | 3 | Pending |
 
 ---
 
@@ -266,5 +267,28 @@ Plans:
 **Dependencies:** Phase 2 (requires VPC/security group setup)
 
 ---
+
+## Phase 9: Instance Naming
+
+**Goal:** Improve instance naming to include user identity and project context so users can identify their instances in AWS console.
+
+**Plans:** 1 plan
+
+Plans:
+- [ ] 09-01-PLAN.md - Add build_instance_name() helper and update config.env.example documentation
+
+**Requirements Covered:**
+- (New) Include username/owner in instance Name tag
+- (New) Include project folder name in instance Name tag
+- (New) Make instances identifiable in multi-user/multi-project environments
+
+**Success Criteria:**
+1. Instance Name tag includes owner identifier
+2. Instance Name tag includes project/folder context
+3. Instances from different projects are distinguishable in AWS console
+
+**Dependencies:** Phase 3 (requires instance provisioning)
+
+---
 *Created: 2026-02-13*
-*Last updated: 2026-02-19 (Phase 8 complete)*
+*Last updated: 2026-02-19 (Phase 9 planned)*
