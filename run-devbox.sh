@@ -660,9 +660,19 @@ show_instance_menu() {
     instance_states+=("$state")
   done < <(list_devbox_instances)
 
-  # If no instances, return 1 to signal launch flow
+  # If no instances, show simplified menu
   if [[ ${#instance_ids[@]} -eq 0 ]]; then
-    return 1
+    echo ""
+    echo "No devbox instances found."
+    echo ""
+    local PS3="Select action: "
+    select choice in "Launch new instance" "Quit"; do
+      case "$REPLY" in
+        1) return 1 ;;  # Launch new
+        2) return 2 ;;  # Quit
+        *) echo "Invalid selection. Enter 1-2" ;;
+      esac
+    done
   fi
 
   echo "Found ${#instance_ids[@]} existing devbox instance(s):"
@@ -727,9 +737,8 @@ show_instance_menu() {
       return 1
 
     elif [[ "$REPLY" -eq "$quit_opt" ]]; then
-      # Quit
-      echo "Exiting."
-      exit 0
+      # Quit - return 2 to signal exit without launch
+      return 2
 
     else
       echo "Invalid selection. Enter 1-${#options[@]}"
@@ -1131,25 +1140,39 @@ main() {
   select_vpc_if_needed
 
   # Auto-detect: check for existing instances
-  if show_instance_menu; then
-    # User selected an existing instance
-    echo
-    echo "Selected: $SELECTED_INSTANCE_LABEL"
-    echo
+  local menu_result
+  show_instance_menu
+  menu_result=$?
 
-    if [[ "$SELECTED_INSTANCE_STATE" == "running" ]]; then
-      # Connect to running instance
-      wait_for_ssm_agent "$SELECTED_INSTANCE_ID"
-      setup_lifecycle_traps "$SELECTED_INSTANCE_ID"
-      start_ssm_session "$SELECTED_INSTANCE_ID"
-    else
-      # Resume stopped instance (uses existing resume_instance function)
-      resume_instance "$SELECTED_INSTANCE_ID"
-    fi
-    return 0
-  fi
+  case "$menu_result" in
+    0)
+      # User selected an existing instance
+      echo
+      echo "Selected: $SELECTED_INSTANCE_LABEL"
+      echo
 
-  # No instances or user chose "Launch new" -> normal launch flow
+      if [[ "$SELECTED_INSTANCE_STATE" == "running" ]]; then
+        # Connect to running instance
+        wait_for_ssm_agent "$SELECTED_INSTANCE_ID"
+        setup_lifecycle_traps "$SELECTED_INSTANCE_ID"
+        start_ssm_session "$SELECTED_INSTANCE_ID"
+      else
+        # Resume stopped instance (uses existing resume_instance function)
+        resume_instance "$SELECTED_INSTANCE_ID"
+      fi
+      return 0
+      ;;
+    1)
+      # User chose "Launch new instance" - continue to launch flow
+      ;;
+    2)
+      # User chose "Quit"
+      echo "Exiting."
+      return 0
+      ;;
+  esac
+
+  # Launch new instance flow
   echo
   setup_iam_and_security
 
