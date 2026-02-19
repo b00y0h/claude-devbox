@@ -453,6 +453,7 @@ show_instance_menu() {
   for label in "${instance_labels[@]}"; do
     options+=("Connect: $label")
   done
+  options+=("Terminate instance...")
   options+=("Launch new instance")
   options+=("Quit")
 
@@ -471,10 +472,33 @@ show_instance_menu() {
         echo "Invalid selection. Enter 1-$((${#options[@]}))"
         ;;
       $((${#instance_ids[@]} + 1)))
+        # Terminate instance - show sub-menu
+        echo
+        echo "Select instance to terminate:"
+        local PS3="Terminate which instance? "
+        local -a term_options=("${instance_labels[@]}" "Cancel")
+        select term_choice in "${term_options[@]}"; do
+          local term_idx=$((REPLY - 1))
+          if [[ $term_idx -lt ${#instance_ids[@]} ]]; then
+            if terminate_instance "${instance_ids[$term_idx]}" "${instance_labels[$term_idx]}"; then
+              # Instance terminated, refresh menu
+              echo
+              echo "Refreshing instance list..."
+              show_instance_menu
+              return $?
+            fi
+          fi
+          break
+        done
+        # Return to main menu
+        show_instance_menu
+        return $?
+        ;;
+      $((${#instance_ids[@]} + 2)))
         # Launch new instance
         return 1
         ;;
-      $((${#instance_ids[@]} + 2)))
+      $((${#instance_ids[@]} + 3)))
         # Quit
         echo "Exiting."
         exit 0
@@ -484,6 +508,42 @@ show_instance_menu() {
         ;;
     esac
   done
+}
+
+#######################################
+# Terminate an instance with typed confirmation
+# Arguments:
+#   instance_id: EC2 instance ID to terminate
+#   instance_label: Human-readable label for display
+# Returns:
+#   0 on successful termination
+#   1 if user cancelled
+#######################################
+terminate_instance() {
+  local instance_id="$1"
+  local instance_label="$2"
+
+  echo
+  warning "PERMANENT: Terminate will DELETE $instance_label ($instance_id)"
+  warning "All data on the instance will be lost. This cannot be undone."
+  echo
+
+  local confirm=""
+  read -rp "Type instance ID to confirm termination: " confirm
+
+  if [[ "$confirm" != "$instance_id" ]]; then
+    echo "Termination cancelled."
+    return 1
+  fi
+
+  echo "Terminating instance $instance_id..."
+  aws ec2 terminate-instances \
+    --instance-ids "$instance_id" \
+    --region "${AWS_REGION}" \
+    >/dev/null 2>&1
+
+  success "Instance $instance_id terminated"
+  return 0
 }
 
 #######################################
