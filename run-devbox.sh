@@ -398,6 +398,23 @@ resolve_subnet() {
 }
 
 #######################################
+# List existing devbox EC2 instances
+# Queries AWS EC2 for instances tagged created-by=devbox
+# in running or stopped state (excludes terminated)
+# Outputs:
+#   Tab-delimited lines: InstanceId State Name LaunchTime
+#######################################
+list_devbox_instances() {
+  aws ec2 describe-instances \
+    --filters \
+      "Name=tag:created-by,Values=devbox" \
+      "Name=instance-state-name,Values=running,stopped" \
+    --query "Reservations[*].Instances[*].[InstanceId,State.Name,Tags[?Key=='Name']|[0].Value,LaunchTime]" \
+    --output text \
+    --region "${AWS_REGION}"
+}
+
+#######################################
 # Get security group ID for instance launch
 # Retrieves SG_ID from existing devbox-sg security group
 # Exports SG_ID for use by launch_instance
@@ -488,7 +505,6 @@ launch_instance() {
 
   # Export for use by caller
   INSTANCE_ID="$instance_id"
-  echo "$instance_id"
 }
 
 #######################################
@@ -691,11 +707,11 @@ main() {
 
   echo
   echo "Launching instance..."
-  instance_id=$(launch_instance)
+  launch_instance
+  local instance_id="$INSTANCE_ID"
 
   echo
   success "Devbox ready: $instance_id"
-  echo "Instance ID: $instance_id"
 
   # Connect via SSM
   wait_for_ssm_agent "$instance_id"
