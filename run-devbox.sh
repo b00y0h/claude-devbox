@@ -620,8 +620,17 @@ show_vpc_menu() {
   echo "Select a VPC for the devbox instance:"
   echo
 
-  local PS3="Select VPC: "
-  select choice in "${vpc_labels[@]}"; do
+  while true; do
+    echo ""
+    print_menu vpc_labels
+    echo ""
+    read -rp "Select VPC [1-${#vpc_labels[@]}]: " REPLY
+
+    if ! [[ "$REPLY" =~ ^[0-9]+$ ]]; then
+      echo "Invalid selection. Enter 1-${#vpc_labels[@]}"
+      continue
+    fi
+
     local idx=$((REPLY - 1))
     if [[ $idx -ge 0 && $idx -lt ${#vpc_ids[@]} ]]; then
       VPC_ID="${vpc_ids[$idx]}"
@@ -629,7 +638,8 @@ show_vpc_menu() {
       success "Selected VPC: ${vpc_labels[$idx]}"
       return 0
     fi
-    echo "Invalid selection. Enter 1-${#vpc_ids[@]}"
+
+    echo "Invalid selection. Enter 1-${#vpc_labels[@]}"
   done
 }
 
