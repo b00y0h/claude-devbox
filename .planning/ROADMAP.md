@@ -13,9 +13,9 @@
 | 3 | Instance Provisioning | 5 | ✓ Complete (2026-02-13) |
 | 4 | SSM Connection & Lifecycle | 7 | ✓ Complete (2026-02-17) |
 | 5 | Bootstrap & Configuration | 8 | ✓ Complete (2026-02-17) |
-| 6 | Documentation & Polish | 4 | Pending |
+| 6 | Documentation & Polish | 4 | ✓ Complete (2026-02-19) |
 | 7 | Instance Management | 4 | ✓ Complete (2026-02-19) |
-| 8 | VPC Selection Menu | 3 | Pending |
+| 8 | VPC Selection Menu | 3 | ✓ Complete (2026-02-19) |
 
 ---
 
@@ -166,7 +166,7 @@ Plans:
 **Plans:** 1 plan
 
 Plans:
-- [ ] 06-01-PLAN.md - Create comprehensive README.md with Prerequisites, Configuration, Private Subnet Setup, Usage, and Troubleshooting sections
+- [x] 06-01-PLAN.md - Create comprehensive README.md with Prerequisites, Configuration, Private Subnet Setup, Usage, and Troubleshooting sections
 
 **Requirements Covered:**
 - DOCS-01: README documents prerequisites (AWS CLI, session-manager-plugin)
@@ -249,8 +249,8 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 08-01-PLAN.md - VPC discovery helpers and SSM connectivity validation functions
-- [ ] 08-02-PLAN.md - VPC selection menu and main() integration
+- [x] 08-01-PLAN.md - VPC discovery helpers and SSM connectivity validation functions
+- [x] 08-02-PLAN.md - VPC selection menu and main() integration
 
 **Requirements Covered:**
 - (New) List VPCs with DNS support enabled
@@ -267,4 +267,4 @@ Plans:
 
 ---
 *Created: 2026-02-13*
-*Last updated: 2026-02-19 (Phase 8 added)*
+*Last updated: 2026-02-19 (Phase 8 complete)*
