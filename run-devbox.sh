@@ -626,6 +626,73 @@ wait_for_ssm_agent() {
 }
 
 #######################################
+# Wait for bootstrap completion marker via SSM Run Command
+# Arguments:
+#   Instance ID to poll
+# Outputs:
+#   Progress messages with elapsed time
+# Returns:
+#   0 when bootstrap marker exists, exits with error on timeout
+#######################################
+wait_for_bootstrap() {
+  local instance_id="$1"
+  local marker="/var/lib/devbox/bootstrap-complete"
+  local max_wait=600
+  local poll_interval=15
+  local start_time
+  start_time=$(date +%s)
+
+  echo "Waiting for bootstrap to complete..."
+
+  while true; do
+    local elapsed=$(( $(date +%s) - start_time ))
+    if [[ $elapsed -gt $max_wait ]]; then
+      error_exit "Bootstrap did not complete after ${max_wait}s. Check /var/log/cloud-init-output.log on the instance."
+    fi
+
+    # Send SSM command to check marker file
+    local command_id
+    command_id=$(aws ssm send-command \
+      --instance-ids "$instance_id" \
+      --document-name "AWS-RunShellScript" \
+      --parameters "commands=[\"test -f ${marker} && echo exists || echo missing\"]" \
+      --query "Command.CommandId" \
+      --output text \
+      --region "${AWS_REGION}" 2>/dev/null || echo "")
+
+    # If send-command failed (agent not ready), wait and retry
+    if [[ -z "$command_id" || "$command_id" == "None" ]]; then
+      echo "  Bootstrap in progress... (${elapsed}s)"
+      sleep "$poll_interval"
+      continue
+    fi
+
+    # Wait for command to complete (built-in waiter, polls every 5s)
+    aws ssm wait command-executed \
+      --command-id "$command_id" \
+      --instance-id "$instance_id" \
+      --region "${AWS_REGION}" 2>/dev/null || true
+
+    # Get command output
+    local output
+    output=$(aws ssm get-command-invocation \
+      --command-id "$command_id" \
+      --instance-id "$instance_id" \
+      --query "StandardOutputContent" \
+      --output text \
+      --region "${AWS_REGION}" 2>/dev/null || echo "")
+
+    if [[ "$output" == *"exists"* ]]; then
+      success "Bootstrap complete (${elapsed}s)"
+      return 0
+    fi
+
+    echo "  Bootstrap in progress... (${elapsed}s)"
+    sleep "$poll_interval"
+  done
+}
+
+#######################################
 # Cleanup and stop instance
 # Arguments:
 #   Instance ID to stop
