@@ -680,12 +680,24 @@ show_instance_menu() {
     echo ""
     echo "No devbox instances found."
     echo ""
-    local PS3="Select action: "
-    select choice in "Launch new instance" "Quit"; do
+
+    local -a options=("Launch new instance" "Quit")
+    while true; do
+      echo ""
+      print_menu options
+      echo ""
+      read -rp "Select action [1-${#options[@]}]: " REPLY
+
+      # Validate input is numeric
+      if ! [[ "$REPLY" =~ ^[0-9]+$ ]]; then
+        echo "Invalid selection. Enter 1-${#options[@]}"
+        continue
+      fi
+
       case "$REPLY" in
         1) return 1 ;;  # Launch new
         2) return 2 ;;  # Quit
-        *) echo "Invalid selection. Enter 1-2" ;;
+        *) echo "Invalid selection. Enter 1-${#options[@]}" ;;
       esac
     done
   fi
@@ -703,13 +715,17 @@ show_instance_menu() {
   options+=("Quit")
 
   # Display menu
-  local PS3="Select action: "
   local num_instances=${#instance_ids[@]}
   local terminate_opt=$((num_instances + 1))
   local launch_opt=$((num_instances + 2))
   local quit_opt=$((num_instances + 3))
 
-  select choice in "${options[@]}"; do
+  while true; do
+    echo ""
+    print_menu options
+    echo ""
+    read -rp "Select action [1-${#options[@]}]: " REPLY
+
     # Validate REPLY is a number
     if ! [[ "$REPLY" =~ ^[0-9]+$ ]]; then
       echo "Invalid selection. Enter 1-${#options[@]}"
@@ -728,11 +744,21 @@ show_instance_menu() {
       # Terminate instance - show sub-menu
       echo
       echo "Select instance to terminate:"
-      local PS3="Terminate which instance? "
       local -a term_options=("${instance_labels[@]}" "Cancel")
-      select term_choice in "${term_options[@]}"; do
+
+      while true; do
+        echo ""
+        print_menu term_options
+        echo ""
+        read -rp "Terminate which instance? [1-${#term_options[@]}]: " REPLY
+
+        if ! [[ "$REPLY" =~ ^[0-9]+$ ]]; then
+          echo "Invalid selection. Enter 1-${#term_options[@]}"
+          continue
+        fi
+
         local term_idx=$((REPLY - 1))
-        if [[ $term_idx -lt $num_instances ]]; then
+        if [[ $term_idx -ge 0 && $term_idx -lt $num_instances ]]; then
           if terminate_instance "${instance_ids[$term_idx]}" "${instance_labels[$term_idx]}"; then
             # Instance terminated, refresh menu
             echo
@@ -740,8 +766,13 @@ show_instance_menu() {
             show_instance_menu
             return $?
           fi
+        elif [[ "$REPLY" -eq "${#term_options[@]}" ]]; then
+          # Cancel selected
+          break
+        else
+          echo "Invalid selection. Enter 1-${#term_options[@]}"
+          continue
         fi
-        break
       done
       # Return to main menu
       show_instance_menu
