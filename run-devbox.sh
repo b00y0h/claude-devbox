@@ -656,54 +656,61 @@ show_instance_menu() {
 
   # Display menu
   local PS3="Select action: "
+  local num_instances=${#instance_ids[@]}
+  local terminate_opt=$((num_instances + 1))
+  local launch_opt=$((num_instances + 2))
+  local quit_opt=$((num_instances + 3))
+
   select choice in "${options[@]}"; do
-    case "$REPLY" in
-      [1-9]|[1-9][0-9])
-        local idx=$((REPLY - 1))
-        if [[ $idx -lt ${#instance_ids[@]} ]]; then
-          SELECTED_INSTANCE_ID="${instance_ids[$idx]}"
-          SELECTED_INSTANCE_STATE="${instance_states[$idx]}"
-          SELECTED_INSTANCE_LABEL="${instance_labels[$idx]}"
-          return 0
-        fi
-        echo "Invalid selection. Enter 1-$((${#options[@]}))"
-        ;;
-      $((${#instance_ids[@]} + 1)))
-        # Terminate instance - show sub-menu
-        echo
-        echo "Select instance to terminate:"
-        local PS3="Terminate which instance? "
-        local -a term_options=("${instance_labels[@]}" "Cancel")
-        select term_choice in "${term_options[@]}"; do
-          local term_idx=$((REPLY - 1))
-          if [[ $term_idx -lt ${#instance_ids[@]} ]]; then
-            if terminate_instance "${instance_ids[$term_idx]}" "${instance_labels[$term_idx]}"; then
-              # Instance terminated, refresh menu
-              echo
-              echo "Refreshing instance list..."
-              show_instance_menu
-              return $?
-            fi
+    # Validate REPLY is a number
+    if ! [[ "$REPLY" =~ ^[0-9]+$ ]]; then
+      echo "Invalid selection. Enter 1-${#options[@]}"
+      continue
+    fi
+
+    if [[ "$REPLY" -ge 1 && "$REPLY" -le "$num_instances" ]]; then
+      # User selected an instance to connect
+      local idx=$((REPLY - 1))
+      SELECTED_INSTANCE_ID="${instance_ids[$idx]}"
+      SELECTED_INSTANCE_STATE="${instance_states[$idx]}"
+      SELECTED_INSTANCE_LABEL="${instance_labels[$idx]}"
+      return 0
+
+    elif [[ "$REPLY" -eq "$terminate_opt" ]]; then
+      # Terminate instance - show sub-menu
+      echo
+      echo "Select instance to terminate:"
+      local PS3="Terminate which instance? "
+      local -a term_options=("${instance_labels[@]}" "Cancel")
+      select term_choice in "${term_options[@]}"; do
+        local term_idx=$((REPLY - 1))
+        if [[ $term_idx -lt $num_instances ]]; then
+          if terminate_instance "${instance_ids[$term_idx]}" "${instance_labels[$term_idx]}"; then
+            # Instance terminated, refresh menu
+            echo
+            echo "Refreshing instance list..."
+            show_instance_menu
+            return $?
           fi
-          break
-        done
-        # Return to main menu
-        show_instance_menu
-        return $?
-        ;;
-      $((${#instance_ids[@]} + 2)))
-        # Launch new instance
-        return 1
-        ;;
-      $((${#instance_ids[@]} + 3)))
-        # Quit
-        echo "Exiting."
-        exit 0
-        ;;
-      *)
-        echo "Invalid selection. Enter 1-$((${#options[@]}))"
-        ;;
-    esac
+        fi
+        break
+      done
+      # Return to main menu
+      show_instance_menu
+      return $?
+
+    elif [[ "$REPLY" -eq "$launch_opt" ]]; then
+      # Launch new instance
+      return 1
+
+    elif [[ "$REPLY" -eq "$quit_opt" ]]; then
+      # Quit
+      echo "Exiting."
+      exit 0
+
+    else
+      echo "Invalid selection. Enter 1-${#options[@]}"
+    fi
   done
 }
 
