@@ -2,28 +2,28 @@
 
 ## Milestones
 
-- ✅ **v1.0 MVP** - Phases 1-10 (shipped 2026-02-19)
-- 🚧 **v1.1 Developer Workflow** - Phases 11-14 (in progress)
+- **v1.0 MVP** - Phases 1-10 (shipped 2026-02-19)
+- **v1.1 Developer Workflow** - Phases 11-14 (in progress)
 
 ## Phases
 
 <details>
-<summary>✅ v1.0 MVP (Phases 1-10) - SHIPPED 2026-02-19</summary>
+<summary>v1.0 MVP (Phases 1-10) - SHIPPED 2026-02-19</summary>
 
 Completed phases delivering zero-inbound-port EC2 access, auto-stop on exit, interactive VPC selection, instance discovery menu, and vertical menu display.
 
 **Stats:**
 - Total plans: 14
 - Lines of code: 1,319 LOC (shell scripts)
-- Timeline: 7 days (2026-02-13 → 2026-02-19)
+- Timeline: 7 days (2026-02-13 -> 2026-02-19)
 
 For full v1.0 details, see MILESTONES.md.
 
 </details>
 
-### 🚧 v1.1 Developer Workflow (In Progress)
+### v1.1 Developer Workflow (In Progress)
 
-**Milestone Goal:** Enable full local development workflow on remote instance — sync code, access services, track costs, auto-manage idle resources.
+**Milestone Goal:** Enable full local development workflow on remote instance -- sync code, access services, track costs, auto-manage idle resources.
 
 #### Phase 11: Pricing Display
 **Goal**: Users see cost estimates and session summaries
@@ -31,14 +31,15 @@ For full v1.0 details, see MILESTONES.md.
 **Requirements**: PRICE-01, PRICE-02, PRICE-03
 **Success Criteria** (what must be TRUE):
   1. User sees hourly and monthly cost estimates before confirming instance launch
-  2. User sees total session cost after disconnecting (runtime × hourly rate)
-  3. User sees cost breakdown including instance, EBS, and data transfer components
-  4. Cost estimates cache for 24 hours to avoid repeated API calls
-**Plans**: TBD
+  2. User sees total session cost after disconnecting (runtime x hourly rate)
+  3. User can check running cost during session via 'cost' command
+  4. Session history persists to log file for spend tracking
+**Plans**: 3 plans
 
 Plans:
-- [ ] 11-01: TBD
-- [ ] 11-02: TBD
+- [ ] 11-01-PLAN.md -- Pre-launch cost display with hardcoded pricing lookup
+- [ ] 11-02-PLAN.md -- Session tracking and end-of-session cost summary
+- [ ] 11-03-PLAN.md -- In-session 'cost' command for running cost check
 
 #### Phase 12: SSM Port Forwarding
 **Goal**: Users can access remote services on localhost
@@ -91,7 +92,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 11 → 12 → 13 → 14
+Phases execute in numeric order: 11 -> 12 -> 13 -> 14
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -105,7 +106,7 @@ Phases execute in numeric order: 11 → 12 → 13 → 14
 | 8. VPC Selection | v1.0 | 2/2 | Complete | 2026-02-18 |
 | 9. Instance Naming | v1.0 | 1/1 | Complete | 2026-02-18 |
 | 10. Vertical Menu Display | v1.0 | 1/1 | Complete | 2026-02-19 |
-| 11. Pricing Display | v1.1 | 0/TBD | Not started | - |
+| 11. Pricing Display | v1.1 | 0/3 | Planned | - |
 | 12. SSM Port Forwarding | v1.1 | 0/TBD | Not started | - |
 | 13. Idle Auto-Shutdown | v1.1 | 0/TBD | Not started | - |
 | 14. Git Sync | v1.1 | 0/TBD | Not started | - |
