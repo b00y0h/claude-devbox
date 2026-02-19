@@ -415,6 +415,20 @@ list_devbox_instances() {
 }
 
 #######################################
+# List all available VPCs with Name tag and CIDR
+# Queries AWS EC2 for all VPCs in available state
+# Outputs:
+#   Tab-delimited lines: VpcId CidrBlock IsDefault Name
+#######################################
+list_available_vpcs() {
+  aws ec2 describe-vpcs \
+    --filters "Name=state,Values=available" \
+    --query "Vpcs[*].[VpcId, CidrBlock, IsDefault, Tags[?Key=='Name']|[0].Value]" \
+    --output text \
+    --region "${AWS_REGION}"
+}
+
+#######################################
 # Display interactive menu of existing devbox instances
 # Lets user choose: connect to existing, launch new, or quit
 # Sets globals on successful instance selection:
