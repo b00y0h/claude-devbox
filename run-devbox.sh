@@ -450,6 +450,85 @@ check_vpc_dns_support() {
 }
 
 #######################################
+# Check if a VPC has all three required SSM interface endpoints
+# Arguments:
+#   vpc_id: VPC ID to check
+# Returns:
+#   0 (true) if VPC has ssm, ssmmessages, and ec2messages endpoints, 1 otherwise
+# Note: Uses JMESPath contains() as a workaround for service-name filter bug
+#   in some AWS accounts (github.com/aws/aws-cli/issues/8391)
+#######################################
+check_vpc_ssm_endpoints() {
+  local vpc_id="$1"
+  local endpoint_count
+  endpoint_count=$(aws ec2 describe-vpc-endpoints \
+    --filters "Name=vpc-id,Values=$vpc_id" "Name=vpc-endpoint-state,Values=available" \
+    --query "VpcEndpoints[?contains(ServiceName, '.ssm') || contains(ServiceName, 'ssmmessages') || contains(ServiceName, 'ec2messages')] | length(@)" \
+    --output text \
+    --region "${AWS_REGION}" 2>/dev/null || echo "0")
+  [[ "$endpoint_count" -ge 3 ]]
+}
+
+#######################################
+# Check if a VPC has an available NAT gateway
+# Arguments:
+#   vpc_id: VPC ID to check
+# Returns:
+#   0 (true) if VPC has at least one available NAT gateway, 1 otherwise
+#######################################
+check_vpc_nat_gateway() {
+  local vpc_id="$1"
+  local nat_count
+  nat_count=$(aws ec2 describe-nat-gateways \
+    --filter "Name=vpc-id,Values=$vpc_id" "Name=state,Values=available" \
+    --query "NatGateways | length(@)" \
+    --output text \
+    --region "${AWS_REGION}" 2>/dev/null || echo "0")
+  [[ "$nat_count" -gt 0 ]]
+}
+
+#######################################
+# Check if a VPC has an internet gateway attached
+# Arguments:
+#   vpc_id: VPC ID to check
+# Returns:
+#   0 (true) if VPC has an attached internet gateway, 1 otherwise
+#######################################
+check_vpc_internet_gateway() {
+  local vpc_id="$1"
+  local igw_count
+  igw_count=$(aws ec2 describe-internet-gateways \
+    --filters "Name=attachment.vpc-id,Values=$vpc_id" "Name=attachment.state,Values=available" \
+    --query "InternetGateways | length(@)" \
+    --output text \
+    --region "${AWS_REGION}" 2>/dev/null || echo "0")
+  [[ "$igw_count" -gt 0 ]]
+}
+
+#######################################
+# Determine SSM connectivity path for a VPC
+# Checks endpoints first, then NAT gateway, then internet gateway
+# Uses short-circuit OR logic to minimize API calls
+# Arguments:
+#   vpc_id: VPC ID to check
+# Outputs:
+#   "endpoints" | "NAT" | "IGW" | "" (empty = no connectivity path)
+# Returns:
+#   0 if any connectivity path found, 1 if none
+#######################################
+check_vpc_ssm_connectivity() {
+  local vpc_id="$1"
+  if check_vpc_ssm_endpoints "$vpc_id"; then
+    echo "endpoints"
+  elif check_vpc_nat_gateway "$vpc_id"; then
+    echo "NAT"
+  elif check_vpc_internet_gateway "$vpc_id"; then
+    echo "IGW"
+  fi
+  # Returns empty string (and exit code 1) if no connectivity path found
+}
+
+#######################################
 # Display interactive menu of existing devbox instances
 # Lets user choose: connect to existing, launch new, or quit
 # Sets globals on successful instance selection:
