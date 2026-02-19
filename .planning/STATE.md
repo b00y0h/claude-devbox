@@ -8,9 +8,9 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 8 |
-| Current Plan | 2 of 2 |
-| Phase Name | VPC Selection Menu |
+| Current Phase | 9 |
+| Current Plan | 1 of 1 |
+| Phase Name | Instance Naming |
 | Status | Complete |
 | Blockers | None |
 
@@ -26,11 +26,14 @@
 | 6 | Documentation & Polish | Complete | 100% |
 | 7 | Instance Management | Complete | 100% |
 | 8 | VPC Selection Menu | Complete | 100% |
+| 9 | Instance Naming | Complete | 100% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-19 | Completed plan 09-01: build_instance_name() with devbox-OWNER-PROJECT format, wired into launch_instance() - Phase 9 complete |
+| 2026-02-19 | Phase 9 added: Instance Naming (user + project identifiers) |
 | 2026-02-19 | Completed plan 08-02: VPC selection menu (show_vpc_menu, select_vpc_if_needed) wired into main() - Phase 8 complete |
 | 2026-02-19 | Completed plan 08-01: VPC discovery (list_available_vpcs) and SSM connectivity validation (check_vpc_dns_support, check_vpc_ssm_endpoints, check_vpc_nat_gateway, check_vpc_internet_gateway, check_vpc_ssm_connectivity) |
 | 2026-02-19 | Phase 8 added: VPC Selection Menu |
@@ -54,6 +57,9 @@ None currently.
 
 | Phase | Decision |
 |-------|----------|
+| 09 | Use ${OWNER:-$USER} for zero-config owner detection; works without any config, improves with OWNER set |
+| 09 | Use inline ${INSTANCE_NAME:-$(build_instance_name)} substitution rather than two-step for cleaner override pattern |
+| 09 | Sanitize owner/project with tr+sed: lowercase, non-alphanumeric to hyphen, trim leading/trailing hyphens |
 | 07 | Use return code from show_instance_menu to decide launch vs connect (0=selected, 1=no-instances/launch-new) |
 | 07 | Set globals SELECTED_INSTANCE_ID/STATE/LABEL inside select loop for main() routing |
 | 07 | Change main() default mode from launch to auto to trigger discovery flow |
@@ -110,6 +116,7 @@ None currently.
 | 06-01 | 127s | 3 | 1 | 2026-02-19 |
 | 08-01 | 66s | 3 | 1 | 2026-02-19 |
 | 08-02 | 67s | 3 | 1 | 2026-02-19 |
+| 09-01 | 180s | 2 | 2 | 2026-02-19 |
 
 ## Notes
 
@@ -119,8 +126,8 @@ None currently.
 
 ## Last Session
 
-- **Last run:** 2026-02-19T16:39:01Z
-- **Stopped at:** Completed 08-02-PLAN.md (VPC selection menu and main() integration) - Phase 8 complete
+- **Last run:** 2026-02-19T18:52:00Z
+- **Stopped at:** Completed 09-01-PLAN.md (build_instance_name() with devbox-OWNER-PROJECT auto-naming) - Phase 9 complete
 
 ---
 *Last updated: 2026-02-19*
