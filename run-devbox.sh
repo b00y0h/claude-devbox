@@ -928,10 +928,17 @@ main() {
   local instance_id="$INSTANCE_ID"
 
   echo
+  success "Devbox launched: $instance_id"
+
+  # Wait for SSM agent first (required for bootstrap check)
+  wait_for_ssm_agent "$instance_id"
+
+  # Wait for bootstrap to complete (Claude Code installed)
+  wait_for_bootstrap "$instance_id"
+
+  echo
   success "Devbox ready: $instance_id"
 
-  # Connect via SSM
-  wait_for_ssm_agent "$instance_id"
   setup_lifecycle_traps "$instance_id"
   start_ssm_session "$instance_id"
 }
