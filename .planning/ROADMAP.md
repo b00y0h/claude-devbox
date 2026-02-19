@@ -213,10 +213,11 @@ Phase 6 (Documentation)
 
 **Goal:** Enable users to discover existing devbox instances, connect to or resume them, and terminate instances they no longer need.
 
-**Plans:** 0 plans
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 7 to break down)
+- [ ] 07-01-PLAN.md - Instance discovery and interactive menu (list_devbox_instances, show_instance_menu, main routing)
+- [ ] 07-02-PLAN.md - Bootstrap completion detection and instance termination (wait_for_bootstrap, terminate_instance)
 
 **Requirements Covered:**
 - (New) List existing devbox instances by tag
