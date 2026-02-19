@@ -1096,6 +1096,10 @@ main() {
   echo ""
   success "All prerequisites validated"
 
+  # VPC selection - no-op if VPC_ID already configured
+  echo
+  select_vpc_if_needed
+
   # Auto-detect: check for existing instances
   if show_instance_menu; then
     # User selected an existing instance
