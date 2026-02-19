@@ -8,9 +8,9 @@
 
 | Field | Value |
 |-------|-------|
-| Current Phase | 7 |
-| Current Plan | 2 of 2 |
-| Phase Name | Instance Management |
+| Current Phase | 6 |
+| Current Plan | 1 of 1 |
+| Phase Name | Documentation & Polish |
 | Status | Complete |
 | Blockers | None |
 
@@ -23,13 +23,15 @@
 | 3 | Instance Provisioning | Complete | 100% |
 | 4 | SSM Connection & Lifecycle | Complete | 100% |
 | 5 | Bootstrap & Configuration | Complete | 100% |
-| 6 | Documentation & Polish | Not Started | 0% |
+| 6 | Documentation & Polish | Complete | 100% |
 | 7 | Instance Management | Complete | 100% |
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-19 | Completed plan 06-01: README.md with prerequisites, configuration table (8 vars), private subnet VPC endpoint guide, troubleshooting (7 exact errors) |
+| 2026-02-19 | Phase 6 (Documentation & Polish) complete - 100% |
 | 2026-02-19 | Completed plan 07-02: bootstrap wait (wait_for_bootstrap) and instance termination (terminate_instance) with typed confirmation |
 | 2026-02-19 | Phase 7 (Instance Management) complete - 100% |
 | 2026-02-19 | Completed plan 07-01: instance discovery (list_devbox_instances) and interactive menu (show_instance_menu) wired into main() |
@@ -80,6 +82,9 @@ None currently.
 - [Phase 07]: SSM agent must be online before wait_for_bootstrap (send-command requires registered agent)
 - [Phase 07]: 15s poll interval for bootstrap check to avoid SSM API throttling during 10-min bootstrap window
 - [Phase 07]: Typed full instance ID confirmation for termination (stronger than yes/no for irreversible ops)
+| 06 | Document AWS_PROFILE as env var only (not config.env) with explicit note it is not configurable via config file |
+| 06 | Private subnet section ordered Mode C (simplest) to Mode A (recommended) so simple cases come first |
+| 06 | Troubleshooting headers use exact error_exit() strings for Ctrl+F discoverability |
 
 ## Performance Metrics
 
@@ -94,6 +99,7 @@ None currently.
 | 05-02 | 121s | 3 | 2 | 2026-02-17 |
 | 07-01 | 95s | 3 | 1 | 2026-02-19 |
 | 07-02 | 80s | 3 | 1 | 2026-02-19 |
+| 06-01 | 127s | 3 | 1 | 2026-02-19 |
 
 ## Notes
 
@@ -103,8 +109,9 @@ None currently.
 
 ## Last Session
 
-- **Last run:** 2026-02-19T14:17:39Z
-- **Stopped at:** Completed 07-02-PLAN.md (bootstrap wait + termination)
+- **Last run:** 2026-02-19T14:44:37Z
+- **Stopped at:** Completed 06-01-PLAN.md (README documentation)
 
 ---
 *Last updated: 2026-02-19*
+
