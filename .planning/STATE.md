@@ -9,8 +9,8 @@
 |-------|-------|
 | Milestone | v1.1 Developer Workflow |
 | Phase | 11 - Pricing Display |
-| Status | Ready to plan |
-| Last activity | 2026-02-19 — v1.1 roadmap created |
+| Status | In progress |
+| Last activity | 2026-02-20 — Completed 11-01-PLAN.md |
 
 ## Project Reference
 
@@ -22,9 +22,9 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 11 of 14 (Pricing Display)
-Plan: Ready to plan
-Status: Ready to plan
-Last activity: 2026-02-19 — v1.1 roadmap created, all requirements mapped
+Plan: 1 complete
+Status: In progress
+Last activity: 2026-02-20 — Completed 11-01-PLAN.md (pricing display)
 
 Progress: [██████░░░░] 71% (10 of 14 phases complete)
 
@@ -40,7 +40,13 @@ Progress: [██████░░░░] 71% (10 of 14 phases complete)
 | Milestone | Phases | Plans | Status |
 |-----------|--------|-------|--------|
 | v1.0 MVP | 1-10 | 14/14 | Complete (2026-02-19) |
-| v1.1 Developer Workflow | 11-14 | 0/TBD | In progress |
+| v1.1 Developer Workflow | 11-14 | 1/TBD | In progress |
+
+**Phase 11 Details:**
+
+| Plan | Duration (s) | Tasks | Files | Completed |
+|------|--------------|-------|-------|-----------|
+| P01  | 150          | 3     | 1     | 2026-02-20 |
 
 ## Milestone History
 
@@ -68,6 +74,7 @@ Progress: [██████░░░░] 71% (10 of 14 phases complete)
 - Git-based sync preferred over rsync/file watching
 - Hardcoded pricing rates preferred over AWS Pricing API (research: simpler, faster)
 - Session-based idle detection preferred over activity-based (research: SSM limitations)
+- Phase 11: Use awk for decimal arithmetic instead of bc (more universally available)
 
 ### Recent Decisions (v1.0)
 - Phase 8: Auto-select single VPC to minimize friction
@@ -84,17 +91,18 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-19
-Stopped at: v1.1 roadmap created, ready to plan Phase 11
+Last session: 2026-02-20
+Stopped at: Completed 11-01-PLAN.md (pricing display)
 Resume file: None
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-20 | Completed Phase 11 Plan 01 - Pricing display with hardcoded rates |
 | 2026-02-19 | v1.1 roadmap created with 4 phases (11-14) |
 | 2026-02-19 | All 15 v1.1 requirements mapped to phases |
 | 2026-02-19 | Milestone v1.0 MVP completed and archived |
 
 ---
-*Last updated: 2026-02-19*
+*Last updated: 2026-02-20*
