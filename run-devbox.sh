@@ -769,7 +769,21 @@ show_instance_menu() {
       fi
 
       case "$REPLY" in
-        1) return 1 ;;  # Launch new
+        1)
+          # Show cost estimate before confirming launch
+          echo
+          local instance_type="${INSTANCE_TYPE:-t3.medium}"
+          echo "Instance type: $instance_type"
+          show_cost_estimate "$instance_type"
+          echo
+          read -rp "Proceed with launch? (y/n): " confirm
+          if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+            echo "Launch cancelled."
+            show_instance_menu
+            return $?
+          fi
+          return 1
+          ;;
         2) return 2 ;;  # Quit
         *) echo "Invalid selection. Enter 1-${#options[@]}" ;;
       esac
@@ -853,8 +867,19 @@ show_instance_menu() {
       return $?
 
     elif [[ "$REPLY" -eq "$launch_opt" ]]; then
-      # Launch new instance
-      return 1
+      # Show cost estimate before confirming launch
+      echo
+      local instance_type="${INSTANCE_TYPE:-t3.medium}"
+      echo "Instance type: $instance_type"
+      show_cost_estimate "$instance_type"
+      echo
+      read -rp "Proceed with launch? (y/n): " confirm
+      if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+        echo "Launch cancelled."
+        show_instance_menu
+        return $?
+      fi
+      return 1  # Signal to proceed with launch
 
     elif [[ "$REPLY" -eq "$quit_opt" ]]; then
       # Quit - return 2 to signal exit without launch
