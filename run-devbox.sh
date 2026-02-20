@@ -1285,6 +1285,9 @@ launch_instance() {
 
   success "Instance is running"
 
+  # Initialize session state for cost tracking
+  init_session_state "$instance_id" "$instance_type" "$instance_name"
+
   # Export for use by caller
   INSTANCE_ID="$instance_id"
 }
@@ -1412,6 +1415,9 @@ wait_for_bootstrap() {
 cleanup_and_stop_instance() {
   local instance_id="$1"
 
+  # Show session summary before stopping
+  show_session_summary
+
   # Check current instance state
   local state
   state=$(aws ec2 describe-instances \
@@ -1490,12 +1496,19 @@ resume_instance() {
 
   # Connect via SSM
   wait_for_ssm_agent "$instance_id"
-  # Inject cost function for in-session cost tracking
+  # Get instance details for session tracking
   local instance_type
   instance_type=$(aws ec2 describe-instances \
     --instance-ids "$instance_id" \
     --query "Reservations[0].Instances[0].InstanceType" \
     --output text 2>/dev/null || echo "unknown")
+  local instance_name
+  instance_name=$(aws ec2 describe-instances \
+    --instance-ids "$instance_id" \
+    --query "Reservations[0].Instances[0].Tags[?Key=='Name']|[0].Value" \
+    --output text 2>/dev/null || echo "unknown")
+  init_session_state "$instance_id" "$instance_type" "$instance_name"
+  # Inject cost function for in-session cost tracking
   local hourly_rate
   hourly_rate=$(get_instance_price "$instance_type")
   inject_cost_function "$instance_id" "$(date +%s)" "$hourly_rate" "$instance_type"
