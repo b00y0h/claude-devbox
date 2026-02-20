@@ -1384,6 +1384,15 @@ resume_instance() {
 
   # Connect via SSM
   wait_for_ssm_agent "$instance_id"
+  # Inject cost function for in-session cost tracking
+  local instance_type
+  instance_type=$(aws ec2 describe-instances \
+    --instance-ids "$instance_id" \
+    --query "Reservations[0].Instances[0].InstanceType" \
+    --output text 2>/dev/null || echo "unknown")
+  local hourly_rate
+  hourly_rate=$(get_instance_price "$instance_type")
+  inject_cost_function "$instance_id" "$(date +%s)" "$hourly_rate" "$instance_type"
   setup_lifecycle_traps "$instance_id"
   start_ssm_session "$instance_id"
 }
@@ -1462,6 +1471,15 @@ main() {
       if [[ "$SELECTED_INSTANCE_STATE" == "running" ]]; then
         # Connect to running instance
         wait_for_ssm_agent "$SELECTED_INSTANCE_ID"
+        # Inject cost function for in-session cost tracking
+        local instance_type
+        instance_type=$(aws ec2 describe-instances \
+          --instance-ids "$SELECTED_INSTANCE_ID" \
+          --query "Reservations[0].Instances[0].InstanceType" \
+          --output text 2>/dev/null || echo "unknown")
+        local hourly_rate
+        hourly_rate=$(get_instance_price "$instance_type")
+        inject_cost_function "$SELECTED_INSTANCE_ID" "$(date +%s)" "$hourly_rate" "$instance_type"
         setup_lifecycle_traps "$SELECTED_INSTANCE_ID"
         start_ssm_session "$SELECTED_INSTANCE_ID"
       else
@@ -1497,6 +1515,11 @@ main() {
 
   # Wait for bootstrap to complete (Claude Code installed)
   wait_for_bootstrap "$instance_id"
+
+  # Inject cost function for in-session cost tracking
+  local hourly_rate
+  hourly_rate=$(get_instance_price "${INSTANCE_TYPE:-t3.medium}")
+  inject_cost_function "$instance_id" "$(date +%s)" "$hourly_rate" "${INSTANCE_TYPE:-t3.medium}"
 
   echo
   success "Devbox ready: $instance_id"
