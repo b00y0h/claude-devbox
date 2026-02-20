@@ -188,6 +188,69 @@ format_duration() {
 }
 
 #######################################
+# Validate a single port number
+# Arguments:
+#   port: Port number to validate
+# Returns:
+#   0 if valid (numeric, 1-65535), 1 if invalid
+# Outputs:
+#   Error message to stderr on failure
+#######################################
+validate_port_number() {
+  local port="$1"
+  if ! [[ "$port" =~ ^[0-9]+$ ]] || [[ "$port" -lt 1 ]] || [[ "$port" -gt 65535 ]]; then
+    echo "ERROR: Invalid port number: $port (must be 1-65535)" >&2
+    return 1
+  fi
+  return 0
+}
+
+#######################################
+# Check if a local port is available
+# Arguments:
+#   port: Port number to check
+# Returns:
+#   0 if available (no listener), 1 if in use
+# Outputs:
+#   Error message to stderr on failure with troubleshooting hint
+#######################################
+check_port_available() {
+  local port="$1"
+  if lsof -Pi ":$port" -sTCP:LISTEN -t >/dev/null 2>&1; then
+    echo "ERROR: Port $port already in use" >&2
+    echo "  To identify process: lsof -i :$port" >&2
+    return 1
+  fi
+  return 0
+}
+
+#######################################
+# Parse and validate comma or space-separated port list
+# Arguments:
+#   port_string: String like "3000,8080" or "3000 8080"
+# Returns:
+#   0 if all ports valid, 1 if any invalid
+# Outputs:
+#   Space-separated validated ports to stdout
+#######################################
+parse_port_list() {
+  local port_string="$1"
+  local -a ports=()
+  # Replace commas with spaces, then split
+  port_string="${port_string//,/ }"
+  read -ra ports <<< "$port_string"
+
+  local validated=""
+  for port in "${ports[@]}"; do
+    port=$(echo "$port" | tr -d ' ')  # Trim whitespace
+    [[ -z "$port" ]] && continue
+    validate_port_number "$port" || return 1
+    validated+="$port "
+  done
+  echo "${validated% }"  # Trim trailing space
+}
+
+#######################################
 # Calculate session cost based on duration and hourly rate
 # Arguments:
 #   start_time: Unix epoch start time
