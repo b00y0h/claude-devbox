@@ -217,6 +217,62 @@ calculate_session_cost() {
 }
 
 #######################################
+# Display session summary and append to log file
+# Reads from session state file, calculates duration and cost
+# Outputs:
+#   Session summary to stdout
+#   Appends record to ~/.devbox/session-history.log
+#######################################
+show_session_summary() {
+  # Load session state
+  if ! load_session_state; then
+    # No session state - nothing to summarize
+    return
+  fi
+
+  local end_time
+  end_time=$(date +%s)
+  local end_time_human
+  end_time_human=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+
+  local duration_seconds=$((end_time - START_TIME))
+  local duration_human
+  duration_human=$(format_duration "$duration_seconds")
+
+  local cost
+  cost=$(calculate_session_cost "$START_TIME" "$end_time" "$HOURLY_RATE")
+
+  # Display summary
+  echo
+  echo "============================================"
+  echo "  SESSION SUMMARY"
+  echo "============================================"
+  echo "  Instance:   ${INSTANCE_NAME} (${INSTANCE_ID})"
+  echo "  Type:       ${INSTANCE_TYPE}"
+  echo "  Region:     ${REGION}"
+  echo "  Started:    ${START_TIME_HUMAN}"
+  echo "  Ended:      ${end_time_human}"
+  echo "  Duration:   ${duration_human}"
+  if [[ "$cost" != "unknown" ]]; then
+    echo "  Cost:       \$${cost}"
+  else
+    echo "  Cost:       Unknown (instance type not in pricing table)"
+  fi
+  echo "============================================"
+  echo
+
+  # Append to log file (atomic append using >>)
+  # Format: ISO date | instance_id | type | region | name | duration_seconds | cost
+  mkdir -p "$DEVBOX_DIR"
+  local log_entry
+  log_entry="$(date -Iseconds)|${INSTANCE_ID}|${INSTANCE_TYPE}|${REGION}|${INSTANCE_NAME}|${duration_seconds}|${cost}"
+  echo "$log_entry" >> "$SESSION_LOG_FILE"
+
+  # Clean up session state file
+  rm -f "$SESSION_STATE_FILE"
+}
+
+#######################################
 # Generate the cost shell function script
 # Creates a script that calculates running session cost
 # Arguments:
