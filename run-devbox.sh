@@ -1680,6 +1680,7 @@ resume_instance() {
   local hourly_rate
   hourly_rate=$(get_instance_price "$instance_type")
   inject_cost_function "$instance_id" "$(date +%s)" "$hourly_rate" "$instance_type"
+  start_port_forwarding "$instance_id"
   setup_lifecycle_traps "$instance_id"
   start_ssm_session "$instance_id"
 }
@@ -1784,6 +1785,7 @@ main() {
         local hourly_rate
         hourly_rate=$(get_instance_price "$instance_type")
         inject_cost_function "$SELECTED_INSTANCE_ID" "$(date +%s)" "$hourly_rate" "$instance_type"
+        start_port_forwarding "$SELECTED_INSTANCE_ID"
         setup_lifecycle_traps "$SELECTED_INSTANCE_ID"
         start_ssm_session "$SELECTED_INSTANCE_ID"
       else
@@ -1828,6 +1830,7 @@ main() {
   echo
   success "Devbox ready: $instance_id"
 
+  start_port_forwarding "$instance_id"
   setup_lifecycle_traps "$instance_id"
   start_ssm_session "$instance_id"
 }
