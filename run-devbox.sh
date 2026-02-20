@@ -121,6 +121,52 @@ show_cost_estimate() {
 }
 
 #######################################
+# Initialize session state file with start time and instance metadata
+# Arguments:
+#   instance_id: EC2 instance ID
+#   instance_type: EC2 instance type (e.g., t3.medium)
+#   instance_name: Instance Name tag value
+# Creates:
+#   ~/.devbox/session-state with session metadata
+#######################################
+init_session_state() {
+  local instance_id="$1"
+  local instance_type="$2"
+  local instance_name="$3"
+
+  # Ensure devbox directory exists
+  mkdir -p "$DEVBOX_DIR"
+
+  # Write session state (simple key=value format for easy parsing)
+  cat > "$SESSION_STATE_FILE" <<EOF
+START_TIME=$(date +%s)
+START_TIME_HUMAN="$(date -u +"%Y-%m-%d %H:%M:%S UTC")"
+INSTANCE_ID=${instance_id}
+INSTANCE_TYPE=${instance_type}
+INSTANCE_NAME=${instance_name}
+REGION=${AWS_REGION}
+HOURLY_RATE=$(get_instance_price "$instance_type")
+EOF
+}
+
+#######################################
+# Load session state from file into global variables
+# Sets globals: SESSION_START_TIME, SESSION_INSTANCE_ID, etc.
+# Returns:
+#   0 if state file exists and was loaded
+#   1 if no state file
+#######################################
+load_session_state() {
+  if [[ ! -f "$SESSION_STATE_FILE" ]]; then
+    return 1
+  fi
+  # Source the state file to set variables
+  # shellcheck disable=SC1090
+  source "$SESSION_STATE_FILE"
+  return 0
+}
+
+#######################################
 # Generate the cost shell function script
 # Creates a script that calculates running session cost
 # Arguments:
