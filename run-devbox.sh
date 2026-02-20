@@ -1580,6 +1580,9 @@ wait_for_bootstrap() {
 cleanup_and_stop_instance() {
   local instance_id="$1"
 
+  # Stop port forwarding first
+  cleanup_port_forwarding
+
   # Show session summary before stopping
   show_session_summary
 
