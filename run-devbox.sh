@@ -180,6 +180,59 @@ EOFSCRIPT
 }
 
 #######################################
+# Inject the cost function into the EC2 instance
+# Creates /etc/profile.d/devbox-cost.sh for all users
+# Arguments:
+#   instance_id: EC2 instance ID
+#   start_time: Unix epoch start time
+#   hourly_rate: Hourly rate as decimal string
+#   instance_type: Instance type for display
+# Returns:
+#   0 on success, 1 on failure (non-fatal)
+#######################################
+inject_cost_function() {
+  local instance_id="$1"
+  local start_time="$2"
+  local hourly_rate="$3"
+  local instance_type="$4"
+
+  # Generate the cost function script with values substituted
+  local script_content
+  script_content=$(generate_cost_function_script "$start_time" "$hourly_rate" "$instance_type" | \
+    sed "s/START_TIME_PLACEHOLDER/${start_time}/" | \
+    sed "s/HOURLY_RATE_PLACEHOLDER/${hourly_rate}/" | \
+    sed "s/INSTANCE_TYPE_PLACEHOLDER/${instance_type}/")
+
+  # Use SSM to write the script to /etc/profile.d/
+  # This makes the 'cost' function available in all new shells
+  local command_id
+  command_id=$(aws ssm send-command \
+    --instance-ids "$instance_id" \
+    --document-name "AWS-RunShellScript" \
+    --parameters "commands=[
+      \"cat > /etc/profile.d/devbox-cost.sh << 'EOF'\n${script_content}\nEOF\",
+      \"chmod +x /etc/profile.d/devbox-cost.sh\"
+    ]" \
+    --query "Command.CommandId" \
+    --output text \
+    --region "${AWS_REGION}" 2>/dev/null || echo "")
+
+  if [[ -z "$command_id" || "$command_id" == "None" ]]; then
+    # Non-fatal - cost function is a nice-to-have
+    warning "Could not inject cost function (SSM command failed)"
+    return 1
+  fi
+
+  # Wait for command to complete (short timeout)
+  aws ssm wait command-executed \
+    --command-id "$command_id" \
+    --instance-id "$instance_id" \
+    --region "${AWS_REGION}" 2>/dev/null || true
+
+  return 0
+}
+
+#######################################
 # Print menu options vertically with numbered prefixes
 # Arguments:
 #   Array name (by reference) containing menu options
