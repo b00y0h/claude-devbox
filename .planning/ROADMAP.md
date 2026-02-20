@@ -34,12 +34,13 @@ For full v1.0 details, see MILESTONES.md.
   2. User sees total session cost after disconnecting (runtime x hourly rate)
   3. User can check running cost during session via 'cost' command
   4. Session history persists to log file for spend tracking
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
-- [ ] 11-01-PLAN.md -- Pre-launch cost display with hardcoded pricing lookup
-- [ ] 11-02-PLAN.md -- Session tracking and end-of-session cost summary
-- [ ] 11-03-PLAN.md -- In-session 'cost' command for running cost check
+- [x] 11-01-PLAN.md -- Pre-launch cost display with hardcoded pricing lookup
+- [x] 11-02-PLAN.md -- Session tracking and end-of-session cost summary
+- [x] 11-03-PLAN.md -- In-session 'cost' command for running cost check
+- [ ] 11-04-PLAN.md -- Gap closure: fix bc dependency in injected cost function
 
 #### Phase 12: SSM Port Forwarding
 **Goal**: Users can access remote services on localhost
@@ -106,7 +107,7 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14
 | 8. VPC Selection | v1.0 | 2/2 | Complete | 2026-02-18 |
 | 9. Instance Naming | v1.0 | 1/1 | Complete | 2026-02-18 |
 | 10. Vertical Menu Display | v1.0 | 1/1 | Complete | 2026-02-19 |
-| 11. Pricing Display | v1.1 | 0/3 | Planned | - |
+| 11. Pricing Display | v1.1 | 3/4 | In Progress | - |
 | 12. SSM Port Forwarding | v1.1 | 0/TBD | Not started | - |
 | 13. Idle Auto-Shutdown | v1.1 | 0/TBD | Not started | - |
 | 14. Git Sync | v1.1 | 0/TBD | Not started | - |
