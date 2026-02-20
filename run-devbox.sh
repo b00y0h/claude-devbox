@@ -17,6 +17,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly CONFIG_FILE="${SCRIPT_DIR}/config.env"
 readonly CONFIG_EXAMPLE="${SCRIPT_DIR}/config.env.example"
 
+# Session state directory and files
+readonly DEVBOX_DIR="${HOME}/.devbox"
+readonly SESSION_STATE_FILE="${DEVBOX_DIR}/session-state"
+readonly SESSION_LOG_FILE="${DEVBOX_DIR}/session-history.log"
+
 #######################################
 # Print success message with green checkmark
 # Arguments:
@@ -113,6 +118,65 @@ show_cost_estimate() {
   fi
 
   echo "  Cost: \$${hourly_price}/hr (~\$${monthly_display}/month)"
+}
+
+#######################################
+# Generate the cost shell function script
+# Creates a script that calculates running session cost
+# Arguments:
+#   start_time: Unix epoch start time of session
+#   hourly_rate: Hourly rate as decimal string
+#   instance_type: Instance type for display
+# Outputs:
+#   Shell script content to stdout
+#######################################
+generate_cost_function_script() {
+  local start_time="$1"
+  local hourly_rate="$2"
+  local instance_type="$3"
+
+  cat <<'EOFSCRIPT'
+#!/bin/bash
+# DevBox cost tracking function
+# Injected by run-devbox.sh at session start
+
+cost() {
+  local start_time=START_TIME_PLACEHOLDER
+  local hourly_rate="HOURLY_RATE_PLACEHOLDER"
+  local instance_type="INSTANCE_TYPE_PLACEHOLDER"
+
+  local now
+  now=$(date +%s)
+  local duration_seconds=$((now - start_time))
+  local hours=$((duration_seconds / 3600))
+  local minutes=$(((duration_seconds % 3600) / 60))
+
+  # Format duration
+  local duration_str
+  if [[ $hours -gt 0 ]]; then
+    duration_str="${hours}h ${minutes}m"
+  elif [[ $minutes -gt 0 ]]; then
+    duration_str="${minutes}m"
+  else
+    duration_str="<1m"
+  fi
+
+  # Calculate cost
+  if [[ "$hourly_rate" == "unknown" ]]; then
+    echo "Running: ${duration_str} | Cost: unknown (instance type not in pricing table)"
+    return
+  fi
+
+  local duration_hours
+  duration_hours=$(echo "scale=6; $duration_seconds / 3600" | bc)
+  local cost
+  cost=$(printf "%.2f" "$(echo "scale=4; $duration_hours * $hourly_rate" | bc)")
+
+  echo "Instance: ${instance_type}"
+  echo "Running:  ${duration_str}"
+  echo "Cost:     \$${cost} @ \$${hourly_rate}/hr"
+}
+EOFSCRIPT
 }
 
 #######################################
