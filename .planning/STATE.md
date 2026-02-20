@@ -9,24 +9,24 @@
 |-------|-------|
 | Milestone | v1.1 Developer Workflow |
 | Phase | 12 - SSM Port Forwarding |
-| Status | In Progress |
-| Last activity | 2026-02-20 — Phase 12 Plan 01 complete |
+| Status | Complete |
+| Last activity | 2026-02-20 — Phase 12 complete, verified |
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-02-19)
 
 **Core value:** Secure, ephemeral dev environments with zero inbound ports — if SSM connection works and instance auto-stops on exit, everything else is refinement.
-**Current focus:** Phase 12 - SSM Port Forwarding (in progress, plan 01 complete)
+**Current focus:** Phase 13 - Idle Auto-Shutdown (next)
 
 ## Current Position
 
-Phase: 12 of 14 (SSM Port Forwarding) — IN PROGRESS
-Plan: 2/TBD complete (12-02)
-Status: Plan 02 complete - port forwarding session lifecycle management
-Last activity: 2026-02-20 — Phase 12 Plan 02 execution complete
+Phase: 12 of 14 (SSM Port Forwarding) — COMPLETE
+Plan: 2/2 complete
+Status: Verified and complete
+Last activity: 2026-02-20 — Phase 12 execution complete
 
-Progress: [███████░░░] 78% (11 of 14 phases complete, phase 12 in progress)
+Progress: [████████░░] 85% (12 of 14 phases complete)
 
 ## Performance Metrics
 
@@ -40,7 +40,7 @@ Progress: [███████░░░] 78% (11 of 14 phases complete, phase 
 | Milestone | Phases | Plans | Status |
 |-----------|--------|-------|--------|
 | v1.0 MVP | 1-10 | 14/14 | Complete (2026-02-19) |
-| v1.1 Developer Workflow | 11-14 | 4/TBD | In progress |
+| v1.1 Developer Workflow | 11-14 | 6/TBD | In progress |
 
 **Phase 11 Details:**
 
@@ -93,6 +93,8 @@ Progress: [███████░░░] 78% (11 of 14 phases complete, phase 
 - Phase 12-01: Use lsof for port availability checking (standard Linux tool)
 - Phase 12-01: Support both comma and space-separated port lists for flexibility
 - Phase 12-01: Merge config ports and CLI ports (CLI extends config)
+- Phase 12-02: Use pkill -P to kill child session-manager-plugin processes on cleanup
+- Phase 12-02: Port forwarding starts in all three session flows (new, connect, resume)
 
 ### Recent Decisions (v1.0)
 - Phase 8: Auto-select single VPC to minimize friction
@@ -110,13 +112,14 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 12-02-PLAN.md
+Stopped at: Phase 12 complete, verified
 Resume file: None
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-20 | Phase 12 complete - port forwarding verified, cleanup fix for orphaned processes |
 | 2026-02-20 | Completed Phase 12 Plan 02 - Port forwarding session lifecycle management with background processes |
 | 2026-02-20 | Completed Phase 12 Plan 01 - Port forwarding configuration and validation infrastructure |
 | 2026-02-20 | Phase 11 complete - all 4 plans executed, verified, bc dependency fixed |

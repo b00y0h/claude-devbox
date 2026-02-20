@@ -55,8 +55,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 12-01-PLAN.md -- Port forwarding configuration and validation infrastructure
-- [ ] 12-02-PLAN.md -- Port forwarding session management and lifecycle integration
+- [x] 12-01-PLAN.md -- Port forwarding configuration and validation infrastructure
+- [x] 12-02-PLAN.md -- Port forwarding session management and lifecycle integration
 
 #### Phase 13: Idle Auto-Shutdown
 **Goal**: Instances stop automatically when idle to minimize costs
@@ -108,6 +108,6 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14
 | 9. Instance Naming | v1.0 | 1/1 | Complete | 2026-02-18 |
 | 10. Vertical Menu Display | v1.0 | 1/1 | Complete | 2026-02-19 |
 | 11. Pricing Display | v1.1 | 4/4 | Complete | 2026-02-20 |
-| 12. SSM Port Forwarding | v1.1 | 0/2 | Planned | - |
+| 12. SSM Port Forwarding | v1.1 | 2/2 | Complete | 2026-02-20 |
 | 13. Idle Auto-Shutdown | v1.1 | 0/TBD | Not started | - |
 | 14. Git Sync | v1.1 | 0/TBD | Not started | - |
