@@ -22,9 +22,9 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 11 of 14 (Pricing Display)
-Plan: 2 complete (11-01, 11-03)
+Plan: 3 complete (11-01, 11-02, 11-03)
 Status: In progress
-Last activity: 2026-02-20 — Completed 11-03-PLAN.md (in-session cost command)
+Last activity: 2026-02-20 — Completed 11-02-PLAN.md (session tracking and cost summary)
 
 Progress: [██████░░░░] 71% (10 of 14 phases complete)
 
@@ -40,13 +40,14 @@ Progress: [██████░░░░] 71% (10 of 14 phases complete)
 | Milestone | Phases | Plans | Status |
 |-----------|--------|-------|--------|
 | v1.0 MVP | 1-10 | 14/14 | Complete (2026-02-19) |
-| v1.1 Developer Workflow | 11-14 | 2/TBD | In progress |
+| v1.1 Developer Workflow | 11-14 | 3/TBD | In progress |
 
 **Phase 11 Details:**
 
 | Plan | Duration (s) | Tasks | Files | Completed |
 |------|--------------|-------|-------|-----------|
 | P01  | 150          | 3     | 1     | 2026-02-20 |
+| P02  | 327          | 4     | 1     | 2026-02-20 |
 | P03  | 211          | 3     | 1     | 2026-02-20 |
 
 ## Milestone History
@@ -76,6 +77,9 @@ Progress: [██████░░░░] 71% (10 of 14 phases complete)
 - Hardcoded pricing rates preferred over AWS Pricing API (research: simpler, faster)
 - Session-based idle detection preferred over activity-based (research: SSM limitations)
 - Phase 11: Use awk for decimal arithmetic instead of bc (more universally available)
+- Phase 11-02: Session state stored in key=value format for shell sourcing
+- Phase 11-02: Duration formatted as "Xh Ym" for readability (not raw seconds)
+- Phase 11-02: Session history log uses pipe-delimited format for parsing
 - Phase 11-03: Use /etc/profile.d/ for shell function injection (standard Linux pattern)
 - Phase 11-03: Non-fatal cost injection - session continues even if injection fails
 
@@ -95,13 +99,14 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 11-03-PLAN.md (in-session cost command)
+Stopped at: Completed 11-02-PLAN.md (session tracking and cost summary)
 Resume file: None
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-20 | Completed Phase 11 Plan 02 - Session tracking and cost summary |
 | 2026-02-20 | Completed Phase 11 Plan 03 - In-session cost command via shell function injection |
 | 2026-02-20 | Completed Phase 11 Plan 01 - Pricing display with hardcoded rates |
 | 2026-02-19 | v1.1 roadmap created with 4 phases (11-14) |
