@@ -22,6 +22,9 @@ readonly DEVBOX_DIR="${HOME}/.devbox"
 readonly SESSION_STATE_FILE="${DEVBOX_DIR}/session-state"
 readonly SESSION_LOG_FILE="${DEVBOX_DIR}/session-history.log"
 
+# Global array for validated, available ports
+declare -a FORWARD_PORTS_ARRAY=()
+
 #######################################
 # Print success message with green checkmark
 # Arguments:
@@ -248,6 +251,47 @@ parse_port_list() {
     validated+="$port "
   done
   echo "${validated% }"  # Trim trailing space
+}
+
+#######################################
+# Configure port forwarding from config and CLI
+# Arguments:
+#   cli_ports: Port list from --ports flag (or empty string)
+# Returns:
+#   0 if ports configured successfully, 1 on validation error
+# Sets:
+#   FORWARD_PORTS_ARRAY global with validated, available ports
+#######################################
+configure_port_forwarding() {
+  local cli_ports="$1"
+
+  # Merge config and CLI ports
+  local all_ports="${FORWARD_PORTS:-}"
+  if [[ -n "$cli_ports" ]]; then
+    all_ports="$all_ports $cli_ports"
+  fi
+
+  # Empty is valid (no forwarding)
+  if [[ -z "$all_ports" || "$all_ports" =~ ^[[:space:]]*$ ]]; then
+    FORWARD_PORTS_ARRAY=()
+    return 0
+  fi
+
+  # Parse and validate
+  local validated
+  validated=$(parse_port_list "$all_ports") || return 1
+
+  # Check availability
+  read -ra FORWARD_PORTS_ARRAY <<< "$validated"
+  for port in "${FORWARD_PORTS_ARRAY[@]}"; do
+    check_port_available "$port" || return 1
+  done
+
+  if [[ ${#FORWARD_PORTS_ARRAY[@]} -gt 0 ]]; then
+    success "Port forwarding configured: ${FORWARD_PORTS_ARRAY[*]}"
+  fi
+
+  return 0
 }
 
 #######################################
@@ -1614,6 +1658,20 @@ validate_prerequisites() {
 # Main script execution
 #######################################
 main() {
+  # Parse --ports flag first
+  local cli_ports=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --ports)
+        cli_ports="$2"
+        shift 2
+        ;;
+      *)
+        break
+        ;;
+    esac
+  done
+
   local mode="${1:-auto}"
   local instance_id="${2:-}"
 
@@ -1633,6 +1691,9 @@ main() {
 
   echo ""
   success "All prerequisites validated"
+
+  # Configure port forwarding (after config is loaded)
+  configure_port_forwarding "$cli_ports"
 
   # VPC selection - no-op if VPC_ID already configured
   echo
