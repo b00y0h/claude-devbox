@@ -537,7 +537,7 @@ inject_cost_function() {
   if [[ -z "$command_id" || "$command_id" == "None" ]]; then
     # Non-fatal - cost function is a nice-to-have
     warning "Could not inject cost function (SSM command failed)"
-    return 1
+    return 0
   fi
 
   # Wait for command to complete (short timeout)
