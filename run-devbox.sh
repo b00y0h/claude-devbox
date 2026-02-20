@@ -167,6 +167,56 @@ load_session_state() {
 }
 
 #######################################
+# Format seconds into human-readable duration
+# Arguments:
+#   seconds: Total seconds
+# Outputs:
+#   Human-readable string like "2h 15m" or "45m" or "<1m"
+#######################################
+format_duration() {
+  local seconds="$1"
+  local hours=$((seconds / 3600))
+  local minutes=$(((seconds % 3600) / 60))
+
+  if [[ $hours -gt 0 ]]; then
+    echo "${hours}h ${minutes}m"
+  elif [[ $minutes -gt 0 ]]; then
+    echo "${minutes}m"
+  else
+    echo "<1m"
+  fi
+}
+
+#######################################
+# Calculate session cost based on duration and hourly rate
+# Arguments:
+#   start_time: Unix epoch start time
+#   end_time: Unix epoch end time
+#   hourly_rate: Hourly rate as decimal string
+# Outputs:
+#   Cost formatted as "X.XX" (2 decimal places)
+#######################################
+calculate_session_cost() {
+  local start_time="$1"
+  local end_time="$2"
+  local hourly_rate="$3"
+
+  if [[ "$hourly_rate" == "unknown" ]]; then
+    echo "unknown"
+    return
+  fi
+
+  local duration_seconds=$((end_time - start_time))
+  local duration_hours
+  duration_hours=$(awk "BEGIN {printf \"%.6f\", $duration_seconds / 3600}")
+
+  local cost
+  cost=$(awk "BEGIN {printf \"%.2f\", $duration_hours * $hourly_rate}")
+
+  echo "$cost"
+}
+
+#######################################
 # Generate the cost shell function script
 # Creates a script that calculates running session cost
 # Arguments:
