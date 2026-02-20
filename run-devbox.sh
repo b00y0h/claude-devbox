@@ -84,6 +84,38 @@ get_instance_price() {
 }
 
 #######################################
+# Display cost estimate in user-friendly format
+# Arguments:
+#   instance_type: EC2 instance type
+# Outputs:
+#   Cost estimate line: "$X.XX/hr (~$Y/month)"
+#######################################
+show_cost_estimate() {
+  local instance_type="$1"
+  local hourly_price
+  hourly_price=$(get_instance_price "$instance_type")
+
+  if [[ "$hourly_price" == "unknown" ]]; then
+    echo "  Cost: Unknown (instance type not in pricing table)"
+    return
+  fi
+
+  # Calculate monthly (hourly * 730) using awk for decimal arithmetic
+  local monthly
+  monthly=$(awk "BEGIN {printf \"%.2f\", $hourly_price * 730}")
+
+  # Smart round monthly: whole dollar if >= 10, else 2 decimals
+  local monthly_display
+  if (( $(awk "BEGIN {print ($monthly >= 10)}") )); then
+    monthly_display=$(printf "%.0f" "$monthly")
+  else
+    monthly_display=$(printf "%.2f" "$monthly")
+  fi
+
+  echo "  Cost: \$${hourly_price}/hr (~\$${monthly_display}/month)"
+}
+
+#######################################
 # Print menu options vertically with numbered prefixes
 # Arguments:
 #   Array name (by reference) containing menu options
