@@ -320,9 +320,9 @@ cost() {
   fi
 
   local duration_hours
-  duration_hours=$(echo "scale=6; $duration_seconds / 3600" | bc)
+  duration_hours=$(awk "BEGIN {printf \"%.6f\", $duration_seconds / 3600}")
   local cost
-  cost=$(printf "%.2f" "$(echo "scale=4; $duration_hours * $hourly_rate" | bc)")
+  cost=$(awk "BEGIN {printf \"%.2f\", $duration_hours * $hourly_rate}")
 
   echo "Instance: ${instance_type}"
   echo "Running:  ${duration_str}"
