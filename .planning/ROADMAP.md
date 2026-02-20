@@ -68,11 +68,11 @@ Plans:
   3. Instance stays alive during CPU-intensive tasks even when SSM session is disconnected
   4. User receives warning before idle shutdown (e.g., "Idle for 25 min, stopping in 5...")
   5. Shutdown summary shows estimated cost savings from auto-stop
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 13-01: TBD
-- [ ] 13-02: TBD
+- [ ] 13-01-PLAN.md -- Idle monitoring infrastructure with configurable timeout and dual-metric detection
+- [ ] 13-02-PLAN.md -- Session integration with wall warnings and IMDSv2-based self-stop
 
 #### Phase 14: Git Sync
 **Goal**: Users can sync project code from local Mac to EC2
@@ -109,5 +109,5 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14
 | 10. Vertical Menu Display | v1.0 | 1/1 | Complete | 2026-02-19 |
 | 11. Pricing Display | v1.1 | 4/4 | Complete | 2026-02-20 |
 | 12. SSM Port Forwarding | v1.1 | 2/2 | Complete | 2026-02-20 |
-| 13. Idle Auto-Shutdown | v1.1 | 0/TBD | Not started | - |
+| 13. Idle Auto-Shutdown | v1.1 | 0/2 | Not started | - |
 | 14. Git Sync | v1.1 | 0/TBD | Not started | - |
