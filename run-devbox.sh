@@ -346,6 +346,9 @@ cleanup_port_forwarding() {
 
   echo "Stopping port forwarding..."
   for pid in "${PORT_FORWARD_PIDS[@]}"; do
+    # Kill child processes first (session-manager-plugin spawned by aws cli)
+    pkill -P "$pid" 2>/dev/null || true
+    # Then kill the parent aws process
     kill "$pid" 2>/dev/null || true
   done
   wait 2>/dev/null || true
