@@ -25,6 +25,9 @@ readonly SESSION_LOG_FILE="${DEVBOX_DIR}/session-history.log"
 # Global array for validated, available ports
 declare -a FORWARD_PORTS_ARRAY=()
 
+# Global array for port forwarding process IDs
+declare -a PORT_FORWARD_PIDS=()
+
 #######################################
 # Print success message with green checkmark
 # Arguments:
@@ -292,6 +295,61 @@ configure_port_forwarding() {
   fi
 
   return 0
+}
+
+#######################################
+# Start port forwarding sessions for all configured ports
+# Arguments:
+#   instance_id: EC2 instance ID to forward to
+# Returns:
+#   0 on success (or if no ports configured)
+# Sets:
+#   PORT_FORWARD_PIDS array with background process IDs
+#######################################
+start_port_forwarding() {
+  local instance_id="$1"
+
+  # Skip if no ports configured
+  if [[ ${#FORWARD_PORTS_ARRAY[@]} -eq 0 ]]; then
+    return 0
+  fi
+
+  echo "Starting port forwarding..."
+
+  for port in "${FORWARD_PORTS_ARRAY[@]}"; do
+    echo "  Forwarding localhost:$port -> EC2:$port"
+    aws ssm start-session \
+      --target "$instance_id" \
+      --document-name AWS-StartPortForwardingSession \
+      --parameters "{\"portNumber\":[\"$port\"],\"localPortNumber\":[\"$port\"]}" \
+      --region "${AWS_REGION}" \
+      >/dev/null 2>&1 &
+    PORT_FORWARD_PIDS+=($!)
+  done
+
+  # Brief delay for sessions to establish
+  sleep 1
+
+  success "Port forwarding active: ${FORWARD_PORTS_ARRAY[*]}"
+}
+
+#######################################
+# Stop all port forwarding sessions
+# Kills all tracked background processes and clears PID array
+# Returns:
+#   0 on success (or if no processes to clean up)
+#######################################
+cleanup_port_forwarding() {
+  if [[ ${#PORT_FORWARD_PIDS[@]} -eq 0 ]]; then
+    return 0
+  fi
+
+  echo "Stopping port forwarding..."
+  for pid in "${PORT_FORWARD_PIDS[@]}"; do
+    kill "$pid" 2>/dev/null || true
+  done
+  wait 2>/dev/null || true
+  PORT_FORWARD_PIDS=()
 }
 
 #######################################
