@@ -52,6 +52,38 @@ warning() {
 }
 
 #######################################
+# Get hourly price for instance type
+# Arguments:
+#   instance_type: EC2 instance type (e.g., t3.medium)
+# Outputs:
+#   Hourly price as string, or "unknown" if type not in table
+#######################################
+get_instance_price() {
+  local instance_type="$1"
+
+  # Hardcoded pricing table (us-east-1 on-demand Linux, approximate)
+  declare -A prices=(
+    ["t3.micro"]="0.0104"
+    ["t3.small"]="0.0208"
+    ["t3.medium"]="0.0416"
+    ["t3.large"]="0.0832"
+    ["t3.xlarge"]="0.1664"
+    ["t3.2xlarge"]="0.3328"
+    ["m5.large"]="0.096"
+    ["m5.xlarge"]="0.192"
+    ["m5.2xlarge"]="0.384"
+    ["c5.large"]="0.085"
+    ["c5.xlarge"]="0.17"
+  )
+
+  if [[ -n "${prices[$instance_type]:-}" ]]; then
+    echo "${prices[$instance_type]}"
+  else
+    echo "unknown"
+  fi
+}
+
+#######################################
 # Print menu options vertically with numbered prefixes
 # Arguments:
 #   Array name (by reference) containing menu options
