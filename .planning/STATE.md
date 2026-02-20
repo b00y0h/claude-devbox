@@ -8,25 +8,25 @@
 | Field | Value |
 |-------|-------|
 | Milestone | v1.1 Developer Workflow |
-| Phase | 11 - Pricing Display |
-| Status | Complete |
-| Last activity | 2026-02-20 — Phase 11 complete, verified |
+| Phase | 12 - SSM Port Forwarding |
+| Status | In Progress |
+| Last activity | 2026-02-20 — Phase 12 Plan 01 complete |
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-02-19)
 
 **Core value:** Secure, ephemeral dev environments with zero inbound ports — if SSM connection works and instance auto-stops on exit, everything else is refinement.
-**Current focus:** Phase 12 - SSM Port Forwarding (next)
+**Current focus:** Phase 12 - SSM Port Forwarding (in progress, plan 01 complete)
 
 ## Current Position
 
-Phase: 11 of 14 (Pricing Display) — COMPLETE
-Plan: 4/4 complete (11-01, 11-02, 11-03, 11-04)
-Status: Verified and complete
-Last activity: 2026-02-20 — Phase 11 execution complete
+Phase: 12 of 14 (SSM Port Forwarding) — IN PROGRESS
+Plan: 1/TBD complete (12-01)
+Status: Plan 01 complete - port forwarding configuration and validation
+Last activity: 2026-02-20 — Phase 12 Plan 01 execution complete
 
-Progress: [███████░░░] 78% (11 of 14 phases complete)
+Progress: [███████░░░] 78% (11 of 14 phases complete, phase 12 started)
 
 ## Performance Metrics
 
@@ -50,6 +50,12 @@ Progress: [███████░░░] 78% (11 of 14 phases complete)
 | P02  | 327          | 4     | 1     | 2026-02-20 |
 | P03  | 211          | 3     | 1     | 2026-02-20 |
 | P04  | 60           | 1     | 1     | 2026-02-20 |
+
+**Phase 12 Details:**
+
+| Plan | Duration (s) | Tasks | Files | Completed |
+|------|--------------|-------|-------|-----------|
+| P01  | 154          | 3     | 2     | 2026-02-20 |
 
 ## Milestone History
 
@@ -83,6 +89,9 @@ Progress: [███████░░░] 78% (11 of 14 phases complete)
 - Phase 11-02: Session history log uses pipe-delimited format for parsing
 - Phase 11-03: Use /etc/profile.d/ for shell function injection (standard Linux pattern)
 - Phase 11-03: Non-fatal cost injection - session continues even if injection fails
+- Phase 12-01: Use lsof for port availability checking (standard Linux tool)
+- Phase 12-01: Support both comma and space-separated port lists for flexibility
+- Phase 12-01: Merge config ports and CLI ports (CLI extends config)
 
 ### Recent Decisions (v1.0)
 - Phase 8: Auto-select single VPC to minimize friction
@@ -100,13 +109,14 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Phase 11 complete, verified
+Stopped at: Completed 12-01-PLAN.md
 Resume file: None
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-20 | Completed Phase 12 Plan 01 - Port forwarding configuration and validation infrastructure |
 | 2026-02-20 | Phase 11 complete - all 4 plans executed, verified, bc dependency fixed |
 | 2026-02-20 | Completed Phase 11 Plan 04 - Fix bc dependency in cost function |
 | 2026-02-20 | Completed Phase 11 Plan 03 - In-session cost command via shell function injection |
