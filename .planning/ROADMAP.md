@@ -71,8 +71,13 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 13-01-PLAN.md -- Idle monitoring infrastructure with configurable timeout and dual-metric detection
-- [ ] 13-02-PLAN.md -- Session integration with wall warnings and IMDSv2-based self-stop
+- [x] 13-01-PLAN.md -- Idle monitoring infrastructure with configurable timeout and dual-metric detection
+- [x] 13-02-PLAN.md -- Session integration with wall warnings and IMDSv2-based self-stop
+
+Note: Implementation evolved from original plan. Final approach uses:
+- TMOUT (bash shell timeout) for idle detection - more reliable than PTY monitoring
+- SSM session preferences to auto-start bash shell
+- Immediate instance stop on session end (existing behavior preserved)
 
 #### Phase 14: Git Sync
 **Goal**: Users can sync project code from local Mac to EC2
@@ -109,5 +114,5 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14
 | 10. Vertical Menu Display | v1.0 | 1/1 | Complete | 2026-02-19 |
 | 11. Pricing Display | v1.1 | 4/4 | Complete | 2026-02-20 |
 | 12. SSM Port Forwarding | v1.1 | 2/2 | Complete | 2026-02-20 |
-| 13. Idle Auto-Shutdown | v1.1 | 0/2 | Not started | - |
+| 13. Idle Auto-Shutdown | v1.1 | 2/2 | Complete | 2026-02-23 |
 | 14. Git Sync | v1.1 | 0/TBD | Not started | - |

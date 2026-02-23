@@ -102,12 +102,11 @@ Progress: [█████████░] 92% (13 of 14 phases in progress)
 - Phase 12-01: Merge config ports and CLI ports (CLI extends config)
 - Phase 12-02: Use pkill -P to kill child session-manager-plugin processes on cleanup
 - Phase 12-02: Port forwarding starts in all three session flows (new, connect, resume)
-- Phase 13-01: Use awk for decimal arithmetic instead of bc (continues Phase 11 pattern)
-- Phase 13-01: Move flock inside main guard to allow function sourcing while maintaining singleton
-- Phase 13-01: User-specific lock file path to support multi-user systems
-- Phase 13-02: wall command for warnings (standard Unix broadcast to all users)
-- Phase 13-02: IMDSv2 for instance ID retrieval (token-based metadata, more secure)
-- Phase 13-02: Non-fatal idle monitor injection (cost-optimization, not critical for session)
+- Phase 13: Use bash TMOUT for shell idle timeout (PTY access time didn't work with SSM)
+- Phase 13: Configure SSM-SessionManagerRunShell document for bash shell (SSM defaults to sh)
+- Phase 13: IDLE_TIMEOUT_MINUTES controls shell TMOUT, DISCONNECT_TIMEOUT_MINUTES for monitor
+- Phase 13: Inject TMOUT to /etc/bash.bashrc for bash sessions
+- Phase 13: Instance stops immediately on session end (existing behavior preserved)
 
 ### Recent Decisions (v1.0)
 - Phase 8: Auto-select single VPC to minimize friction
