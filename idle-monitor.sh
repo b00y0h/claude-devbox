@@ -9,13 +9,6 @@ readonly LOCKFILE="/tmp/devbox-idle-monitor-${USER:-ubuntu}.lock"
 readonly CHECK_INTERVAL=60  # seconds
 readonly WARNING_BEFORE_SHUTDOWN=300  # 5 minutes warning
 
-# Singleton enforcement with flock
-exec 200>"$LOCKFILE"
-if ! flock -n 200; then
-    echo "Idle monitor already running" >&2
-    exit 0  # Silent exit, not an error
-fi
-
 # Helper: Get configured timeout in seconds
 get_idle_timeout_seconds() {
     local default_minutes=30
@@ -105,6 +98,13 @@ get_min_idle_seconds() {
 
 # Only run main loop if script is executed directly
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    # Singleton enforcement with flock
+    exec 200>"$LOCKFILE"
+    if ! flock -n 200; then
+        echo "Idle monitor already running" >&2
+        exit 0  # Silent exit, not an error
+    fi
+
     # Check if timeout disabled
     timeout_seconds=$(get_idle_timeout_seconds)
     if [[ "$timeout_seconds" -eq 0 ]]; then
