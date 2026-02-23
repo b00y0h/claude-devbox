@@ -646,7 +646,18 @@ CONFIG_EOF"
     # Uses flock internally to prevent duplicate instances
     local start_command="nohup /usr/local/bin/idle-monitor.sh >/var/log/devbox-idle-monitor.log 2>&1 &"
 
-    # Inject TMOUT to bash.bashrc (sourced by interactive bash sessions including SSM)
+    # Make SSM sessions start in bash (SSM defaults to sh)
+    # Add to /etc/profile so sh execs bash on login
+    local bash_command="grep -q 'exec bash' /etc/profile 2>/dev/null || echo '
+# DevBox: Switch to bash for better experience and TMOUT support
+if [ -n \"\$SSH_CONNECTION\" ] || [ -n \"\$SESSION_MANAGER\" ] || [ \"\$(ps -o comm= -p \$PPID 2>/dev/null)\" = \"ssm-session-wor\" ]; then
+  if [ -x /bin/bash ] && [ \"\$(basename \"\$SHELL\")\" != \"bash\" ]; then
+    exec /bin/bash --login
+  fi
+fi
+' >> /etc/profile"
+
+    # Inject TMOUT to bash.bashrc (sourced by interactive bash sessions)
     local tmout_command=""
     if [[ "$idle_timeout" != "0" ]]; then
         tmout_command="grep -q 'TMOUT=' /etc/bash.bashrc 2>/dev/null || echo 'export TMOUT=${tmout_seconds}  # DevBox: auto-exit shell after idle' >> /etc/bash.bashrc"
@@ -656,6 +667,7 @@ CONFIG_EOF"
     local combined_command="${script_command}
 ${profile_command}
 ${config_command}
+${bash_command}
 ${tmout_command}
 ${start_command}"
 
