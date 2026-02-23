@@ -7,26 +7,26 @@
 
 | Field | Value |
 |-------|-------|
-| Milestone | v1.1 Developer Workflow |
-| Phase | 13 - Idle Auto-Shutdown |
-| Status | Complete (All plans done) |
-| Last activity | 2026-02-23 — Phase 13 Plan 02 complete |
+| Milestone | Between milestones |
+| Phase | — |
+| Status | Ready for next milestone |
+| Last activity | 2026-02-23 — v1.1 shipped |
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-02-19)
+See: .planning/PROJECT.md (updated 2026-02-23)
 
 **Core value:** Secure, ephemeral dev environments with zero inbound ports — if SSM connection works and instance auto-stops on exit, everything else is refinement.
-**Current focus:** Phase 13 - Idle Auto-Shutdown (complete)
+**Current focus:** Planning next milestone
 
 ## Current Position
 
-Phase: 13 of 13 (Idle Auto-Shutdown) — COMPLETE
-Plan: 2/2 complete
-Status: Phase 13 complete - idle auto-shutdown fully integrated
-Last activity: 2026-02-23 — Phase 13 Plan 02 complete
+Phase: — (no active milestone)
+Plan: —
+Status: v1.1 complete, ready for next milestone
+Last activity: 2026-02-23 — v1.1 shipped
 
-Progress: [█████████░] 92% (13 of 14 phases in progress)
+Progress: [██████████] 100% (All milestones complete)
 
 ## Performance Metrics
 
@@ -40,7 +40,7 @@ Progress: [█████████░] 92% (13 of 14 phases in progress)
 | Milestone | Phases | Plans | Status |
 |-----------|--------|-------|--------|
 | v1.0 MVP | 1-10 | 14/14 | Complete (2026-02-19) |
-| v1.1 Developer Workflow | 11-14 | 8/TBD | In progress |
+| v1.1 Developer Workflow | 11-13 | 8/8 | Complete (2026-02-23) |
 
 **Phase 11 Details:**
 
@@ -70,12 +70,18 @@ Progress: [█████████░] 92% (13 of 14 phases in progress)
 | Milestone | Phases | Shipped |
 |-----------|--------|---------|
 | v1.0 MVP | 1-10 | 2026-02-19 |
+| v1.1 Developer Workflow | 11-13 | 2026-02-23 |
 
-## v1.0 Archived
+## Archived Milestones
 
+### v1.0 MVP
 - milestones/v1.0-ROADMAP.md
 - milestones/v1.0-REQUIREMENTS.md
 - milestones/v1.0-MILESTONE-AUDIT.md
+
+### v1.1 Developer Workflow
+- milestones/v1.1-ROADMAP.md
+- milestones/v1.1-REQUIREMENTS.md
 
 ## Accumulated Context
 
@@ -124,7 +130,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Phase 13 Plan 02 complete - idle auto-shutdown fully integrated
+Stopped at: v1.1 milestone shipped
 Resume file: None
 
 ## Recent Updates

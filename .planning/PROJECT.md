@@ -35,31 +35,23 @@ Secure, ephemeral dev environments with zero inbound ports — if SSM connection
 - ✓ Interactive VPC selection with SSM connectivity validation — v1.0 (Phase 8)
 - ✓ Instance naming with owner/project identifiers — v1.0 (Phase 9)
 - ✓ Vertical menu display for readability — v1.0 (Phase 10)
+- ✓ Pre-launch cost display with hourly/monthly estimates — v1.1 (Phase 11)
+- ✓ Session cost tracking with end-of-session summary — v1.1 (Phase 11)
+- ✓ In-session cost command via injected shell function — v1.1 (Phase 11)
+- ✓ Port forwarding configuration via config.env and --ports flag — v1.1 (Phase 12)
+- ✓ Background port forwarding with automatic cleanup — v1.1 (Phase 12)
+- ✓ Configurable idle timeout in config.env — v1.1 (Phase 13)
+- ✓ Idle auto-shutdown with wall warnings — v1.1 (Phase 13)
+- ✓ Instance self-termination via IMDSv2 — v1.1 (Phase 13)
 
 ### Active
 
-**v1.1 — Developer Workflow Enhancement**
+**v1.2 — Future Enhancements (unscheduled)**
 
-- [ ] Idle detection and auto-shutdown (configurable timeout)
-- [ ] Pricing display after session ends (runtime × hourly rate)
 - [ ] Git-based project sync (detect remote from CWD, clone on instance)
-- [ ] SSM port forwarding for local dev (web servers, MongoDB)
-
-**Future (unscheduled)**
-
 - [ ] Optional tooling toggles (Docker, Node.js, Python)
 - [ ] Spot instance support for cost savings
 - [ ] Session logging to CloudWatch/S3
-
-## Current Milestone: v1.1 Developer Workflow
-
-**Goal:** Enable full local development workflow on remote instance — sync code, access services, track costs, auto-manage idle resources.
-
-**Target features:**
-- Idle auto-shutdown with terminal activity detection
-- Session cost display after disconnect
-- Git clone from current directory's remote
-- SSM port forwarding for web + database access
 
 ### Out of Scope
 
@@ -73,9 +65,10 @@ Secure, ephemeral dev environments with zero inbound ports — if SSM connection
 
 ## Context
 
-Shipped v1.0 with 1,319 LOC shell scripts.
-Tech stack: Bash, AWS CLI, SSM Session Manager.
-Core features: launch → bootstrap → connect → auto-stop lifecycle.
+Shipped v1.1 with ~2,400 LOC shell scripts.
+Tech stack: Bash, AWS CLI, SSM Session Manager, IMDSv2.
+Core features: launch → bootstrap → connect → port-forward → idle-monitor → auto-stop lifecycle.
+v1.1 adds: cost visibility, port forwarding, idle auto-shutdown.
 
 **Networking modes supported:**
 - Mode A (preferred): Private subnet + VPC endpoints for SSM
@@ -101,6 +94,13 @@ Core features: launch → bootstrap → connect → auto-stop lifecycle.
 | Auto-select single VPC | Minimize friction for users with one qualifying VPC | ✓ Good |
 | Typed ID for termination | Stronger confirmation for irreversible operations | ✓ Good |
 | Bootstrap marker file | Enables wait_for_bootstrap to know when ready | ✓ Good |
+| Hardcoded pricing table | Simpler than AWS API, covers common types | ✓ Good |
+| awk for decimal arithmetic | More portable than bc, universally available | ✓ Good |
+| Wall command for warnings | Standard Unix broadcast to all terminals | ✓ Good |
+| IMDSv2 for instance ID | Required by modern AWS security policies | ✓ Good |
+| TMOUT for idle detection | More reliable than PTY monitoring | ✓ Good |
+| SSM session preferences | Auto-start bash shell, cleaner UX | ✓ Good |
+| Non-fatal injection | Cost/idle monitor failures don't block sessions | ✓ Good |
 
 ---
-*Last updated: 2026-02-19 after starting v1.1 milestone*
+*Last updated: 2026-02-23 after v1.1 milestone*
