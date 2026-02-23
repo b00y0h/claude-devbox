@@ -890,6 +890,40 @@ EOF
     sleep 5  # Wait for eventual consistency
     success "Attached SSM policy to $ROLE_NAME"
   fi
+
+  # Add inline policy for self-stop (idle auto-shutdown feature)
+  local SELF_STOP_POLICY
+  read -r -d '' SELF_STOP_POLICY <<'EOF' || true
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "ec2:StopInstances",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "ec2:ResourceTag/created-by": "devbox"
+        }
+      }
+    }
+  ]
+}
+EOF
+
+  # Check if self-stop policy exists
+  if aws iam get-role-policy --role-name "$ROLE_NAME" --policy-name "devbox-self-stop" >/dev/null 2>&1; then
+    success "Self-stop policy already attached"
+  else
+    if ! aws iam put-role-policy \
+      --role-name "$ROLE_NAME" \
+      --policy-name "devbox-self-stop" \
+      --policy-document "$SELF_STOP_POLICY" 2>&1; then
+      warning "Failed to add self-stop policy (idle shutdown may not work)"
+    else
+      success "Added self-stop policy for idle shutdown"
+    fi
+  fi
 }
 
 #######################################
