@@ -52,62 +52,24 @@ is_cpu_busy() {
     [[ "$is_busy" -eq 1 ]]
 }
 
-# Helper: Get minimum idle seconds from all sessions
-# Works with both traditional logins (w command) and SSM sessions (PTY access time)
-get_min_idle_seconds() {
-    local min_idle=999999
-    local now
-    now=$(date +%s)
-
-    # Method 1: Check PTY device access times (works for SSM)
-    # When user types, the PTY device is accessed
-    for pty in /dev/pts/*; do
-        [[ -e "$pty" ]] || continue
-        [[ "$pty" == "/dev/pts/ptmx" ]] && continue  # Skip master device
-
-        # Get last access time of PTY
-        local atime
-        atime=$(stat -c %X "$pty" 2>/dev/null) || continue
-        local idle_secs=$((now - atime))
-
-        if [[ $idle_secs -lt $min_idle ]]; then
-            min_idle=$idle_secs
-        fi
-    done
-
-    # Method 2: Fall back to w command for traditional logins
-    if [[ $min_idle -eq 999999 ]]; then
-        while IFS= read -r line; do
-            [[ -z "$line" ]] && continue
-            # Extract IDLE column (field 4)
-            local idle=$(echo "$line" | awk '{print $4}')
-            local idle_seconds=0
-
-            # Parse idle time format
-            if [[ "$idle" =~ ^[0-9]+\.[0-9]+s$ ]]; then
-                idle_seconds=0
-            elif [[ "$idle" =~ ^[0-9]+:[0-9]+$ ]]; then
-                local mins=${idle%:*}
-                local secs=${idle#*:}
-                idle_seconds=$((mins * 60 + secs))
-            elif [[ "$idle" =~ ^[0-9]+:[0-9]+m$ ]]; then
-                local hrs=${idle%:*}
-                local mins=${idle#*:}
-                mins=${mins%m}
-                idle_seconds=$((hrs * 3600 + mins * 60))
-            elif [[ "$idle" == "-" ]]; then
-                idle_seconds=0
-            else
-                idle_seconds=999999
-            fi
-
-            if [[ $idle_seconds -lt $min_idle ]]; then
-                min_idle=$idle_seconds
-            fi
-        done < <(w -h 2>/dev/null)
+# Helper: Check if any user sessions are connected
+# Returns 0 (true) if users connected, 1 (false) if no users
+# For SSM: checks for interactive shell processes owned by ssm-user
+# For traditional: checks w command output
+has_active_sessions() {
+    # Method 1: Check for ssm-user processes (SSM sessions)
+    # When user connects via SSM, shell processes run as ssm-user
+    # When user disconnects, these processes exit
+    if pgrep -u ssm-user >/dev/null 2>&1; then
+        return 0  # ssm-user has processes = user connected
     fi
 
-    echo "$min_idle"
+    # Method 2: Check w command for traditional logins
+    if w -h 2>/dev/null | grep -q .; then
+        return 0  # Users connected
+    fi
+
+    return 1  # No users connected
 }
 
 # Helper: Send warning to all users
@@ -164,7 +126,7 @@ monitor_idle_and_shutdown() {
     fi
 
     local warning_threshold=$((timeout_seconds - WARNING_BEFORE_SHUTDOWN))
-    local idle_start_time=0
+    local disconnect_time=0
     local warning_sent=false
 
     echo "DevBox idle monitor started (timeout: $((timeout_seconds / 60)) minutes)"
@@ -172,33 +134,34 @@ monitor_idle_and_shutdown() {
     while true; do
         # Skip shutdown if CPU is busy (background work running)
         if is_cpu_busy; then
-            idle_start_time=0
+            disconnect_time=0
             warning_sent=false
+            echo "$(date): CPU busy, reset timer" >> /var/log/devbox-idle-monitor.log
             sleep "$CHECK_INTERVAL"
             continue
         fi
 
-        # Get minimum idle time across all sessions
-        local idle_seconds
-        idle_seconds=$(get_min_idle_seconds)
-
-        if [[ $idle_seconds -lt 60 ]]; then
-            # Recent activity detected - reset timer
-            idle_start_time=0
+        # Check if any users are connected
+        if has_active_sessions; then
+            # Users connected - reset timer
+            if [[ $disconnect_time -ne 0 ]]; then
+                echo "$(date): User reconnected, reset timer" >> /var/log/devbox-idle-monitor.log
+            fi
+            disconnect_time=0
             warning_sent=false
         else
-            # Still idle
-            if [[ $idle_start_time -eq 0 ]]; then
-                # Start tracking idle period
-                idle_start_time=$(date +%s)
+            # No users connected - start/continue countdown
+            if [[ $disconnect_time -eq 0 ]]; then
+                # Start tracking disconnect time
+                disconnect_time=$(date +%s)
+                echo "$(date): No users detected, starting countdown" >> /var/log/devbox-idle-monitor.log
             fi
 
             local current_time
             current_time=$(date +%s)
-            local total_idle=$((current_time - idle_start_time))
+            local total_disconnected=$((current_time - disconnect_time))
 
             # Send warning before shutdown
-            # For short timeouts (< 5 min), warn at half the timeout
             local effective_warning_threshold
             if [[ $timeout_seconds -lt $WARNING_BEFORE_SHUTDOWN ]]; then
                 effective_warning_threshold=$((timeout_seconds / 2))
@@ -206,18 +169,20 @@ monitor_idle_and_shutdown() {
                 effective_warning_threshold=$warning_threshold
             fi
 
-            if [[ $total_idle -gt $effective_warning_threshold ]] && [[ "$warning_sent" == "false" ]]; then
-                local secs_remaining=$((timeout_seconds - total_idle))
+            if [[ $total_disconnected -gt $effective_warning_threshold ]] && [[ "$warning_sent" == "false" ]]; then
+                local secs_remaining=$((timeout_seconds - total_disconnected))
                 if [[ $secs_remaining -gt 60 ]]; then
                     send_warning "$((secs_remaining / 60)) minutes" || true
                 else
                     send_warning "$secs_remaining seconds" || true
                 fi
                 warning_sent=true
+                echo "$(date): Warning sent, ${secs_remaining}s remaining" >> /var/log/devbox-idle-monitor.log
             fi
 
             # Shutdown if timeout exceeded
-            if [[ $total_idle -gt $timeout_seconds ]]; then
+            if [[ $total_disconnected -gt $timeout_seconds ]]; then
+                echo "$(date): Timeout exceeded, stopping instance" >> /var/log/devbox-idle-monitor.log
                 auto_stop_instance
                 exit 0
             fi
