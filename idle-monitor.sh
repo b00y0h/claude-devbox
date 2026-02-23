@@ -12,15 +12,16 @@ readonly LOCKFILE="/tmp/devbox-idle-monitor-${USER:-ubuntu}.lock"
 readonly CHECK_INTERVAL=60  # seconds
 readonly WARNING_BEFORE_SHUTDOWN=300  # 5 minutes warning
 
-# Helper: Get configured timeout in seconds
-get_idle_timeout_seconds() {
-    local default_minutes=30
+# Helper: Get disconnect timeout in seconds
+# This is how long to wait after all users disconnect before stopping the instance
+get_disconnect_timeout_seconds() {
+    local default_minutes=5
     local timeout_minutes=$default_minutes
 
     if [[ -f "$CONFIG_FILE" ]]; then
         # shellcheck disable=SC1090
         source "$CONFIG_FILE"
-        timeout_minutes=${IDLE_TIMEOUT_MINUTES:-$default_minutes}
+        timeout_minutes=${DISCONNECT_TIMEOUT_MINUTES:-$default_minutes}
     fi
 
     # Return 0 if disabled
@@ -118,10 +119,10 @@ auto_stop_instance() {
 # Main monitoring loop
 monitor_idle_and_shutdown() {
     local timeout_seconds
-    timeout_seconds=$(get_idle_timeout_seconds)
+    timeout_seconds=$(get_disconnect_timeout_seconds)
 
     if [[ "$timeout_seconds" -eq 0 ]]; then
-        echo "Idle monitoring disabled (IDLE_TIMEOUT_MINUTES=0)"
+        echo "Disconnect auto-stop disabled (DISCONNECT_TIMEOUT_MINUTES=0)"
         exit 0
     fi
 
@@ -129,7 +130,7 @@ monitor_idle_and_shutdown() {
     local disconnect_time=0
     local warning_sent=false
 
-    echo "DevBox idle monitor started (timeout: $((timeout_seconds / 60)) minutes)"
+    echo "DevBox disconnect monitor started (stops after $((timeout_seconds / 60)) min with no users)"
 
     while true; do
         # Skip shutdown if CPU is busy (background work running)

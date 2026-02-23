@@ -589,16 +589,17 @@ PROFILE
 inject_idle_monitor() {
     local instance_id="$1"
 
-    # Get idle timeout from config
+    # Get timeout configs
     local idle_timeout="${IDLE_TIMEOUT_MINUTES:-30}"
+    local disconnect_timeout="${DISCONNECT_TIMEOUT_MINUTES:-5}"
 
-    # Skip if disabled
-    if [[ "$idle_timeout" == "0" ]]; then
-        echo "  Idle auto-shutdown: disabled"
+    # Skip if both disabled
+    if [[ "$idle_timeout" == "0" && "$disconnect_timeout" == "0" ]]; then
+        echo "  Auto-shutdown: disabled"
         return 0
     fi
 
-    echo "  Injecting idle monitor (timeout: ${idle_timeout}m)..."
+    echo "  Injecting idle monitor..."
 
     # Generate and inject the monitor script
     local monitor_script
@@ -610,28 +611,52 @@ ${monitor_script}
 MONITOR_EOF
 chmod +x /usr/local/bin/idle-monitor.sh"
 
-    # Inject profile.d script for auto-start
-    local profile_script
-    profile_script=$(generate_idle_monitor_profile)
-
+    # Inject profile.d script for TMOUT (shell idle) and monitor auto-start
+    local tmout_seconds=$((idle_timeout * 60))
     local profile_command="cat > /etc/profile.d/devbox-idle-monitor.sh << 'PROFILE_EOF'
-${profile_script}
-PROFILE_EOF
+# DevBox Idle Monitor
+# TMOUT: Shell auto-exits after this many seconds idle at prompt
+# Monitor: Stops instance after disconnect
+PROFILE_EOF"
+
+    # Add TMOUT if idle timeout enabled
+    if [[ "$idle_timeout" != "0" ]]; then
+        profile_command="${profile_command}
+echo 'export TMOUT=${tmout_seconds}' >> /etc/profile.d/devbox-idle-monitor.sh"
+    fi
+
+    # Add monitor auto-start
+    profile_command="${profile_command}
+cat >> /etc/profile.d/devbox-idle-monitor.sh << 'PROFILE2_EOF'
+
+# Start disconnect monitor in background (if not already running)
+if [[ -x /usr/local/bin/idle-monitor.sh ]]; then
+    nohup /usr/local/bin/idle-monitor.sh >/dev/null 2>&1 &
+    disown
+fi
+PROFILE2_EOF
 chmod +x /etc/profile.d/devbox-idle-monitor.sh"
 
-    # Copy config.env for monitor to read IDLE_TIMEOUT_MINUTES
+    # Config for the monitor to read DISCONNECT_TIMEOUT_MINUTES
     local config_command="cat > /usr/local/bin/config.env << 'CONFIG_EOF'
-IDLE_TIMEOUT_MINUTES=${idle_timeout}
+DISCONNECT_TIMEOUT_MINUTES=${disconnect_timeout}
 CONFIG_EOF"
 
     # Start the monitor directly (profile.d doesn't work with SSM sessions)
     # Uses flock internally to prevent duplicate instances
     local start_command="nohup /usr/local/bin/idle-monitor.sh >/var/log/devbox-idle-monitor.log 2>&1 &"
 
+    # Inject TMOUT to bash.bashrc (sourced by interactive bash sessions including SSM)
+    local tmout_command=""
+    if [[ "$idle_timeout" != "0" ]]; then
+        tmout_command="grep -q 'TMOUT=' /etc/bash.bashrc 2>/dev/null || echo 'export TMOUT=${tmout_seconds}  # DevBox: auto-exit shell after idle' >> /etc/bash.bashrc"
+    fi
+
     # Combine commands
     local combined_command="${script_command}
 ${profile_command}
 ${config_command}
+${tmout_command}
 ${start_command}"
 
     # Send via SSM
@@ -646,7 +671,11 @@ ${start_command}"
 
     # Wait briefly for command to complete
     sleep 2
-    success "Idle monitor ready (auto-stops after ${idle_timeout}m idle)"
+
+    local msg="Idle monitor ready"
+    [[ "$idle_timeout" != "0" ]] && msg="${msg} (shell exits after ${idle_timeout}m idle)"
+    [[ "$disconnect_timeout" != "0" ]] && msg="${msg} (stops ${disconnect_timeout}m after disconnect)"
+    success "$msg"
 }
 
 #######################################
@@ -1307,6 +1336,15 @@ show_instance_menu() {
   local -a instance_states=()
 
   # Build arrays from list_devbox_instances output
+  local raw_output
+  raw_output=$(list_devbox_instances)
+
+  # Debug: show what we got (remove this after fixing)
+  if [[ -z "$raw_output" ]]; then
+    echo "DEBUG: list_devbox_instances returned empty" >&2
+    echo "DEBUG: AWS_REGION=$AWS_REGION" >&2
+  fi
+
   while IFS=$'\t' read -r iid state name launched_at; do
     [[ -z "$iid" ]] && continue
     # Handle missing Name tag (JMESPath returns "None")
@@ -1315,7 +1353,7 @@ show_instance_menu() {
     instance_ids+=("$iid")
     instance_labels+=("$label")
     instance_states+=("$state")
-  done < <(list_devbox_instances)
+  done <<< "$raw_output"
 
   # If no instances, show simplified menu
   if [[ ${#instance_ids[@]} -eq 0 ]]; then
