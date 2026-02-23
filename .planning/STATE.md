@@ -9,22 +9,22 @@
 |-------|-------|
 | Milestone | v1.1 Developer Workflow |
 | Phase | 13 - Idle Auto-Shutdown |
-| Status | In Progress (Plan 01 complete) |
-| Last activity | 2026-02-23 — Phase 13 Plan 01 complete |
+| Status | Complete (All plans done) |
+| Last activity | 2026-02-23 — Phase 13 Plan 02 complete |
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-02-19)
 
 **Core value:** Secure, ephemeral dev environments with zero inbound ports — if SSM connection works and instance auto-stops on exit, everything else is refinement.
-**Current focus:** Phase 13 - Idle Auto-Shutdown (next)
+**Current focus:** Phase 13 - Idle Auto-Shutdown (complete)
 
 ## Current Position
 
-Phase: 13 of 14 (Idle Auto-Shutdown) — IN PROGRESS
-Plan: 1/2 complete
-Status: Plan 01 complete - idle monitoring infrastructure
-Last activity: 2026-02-23 — Phase 13 Plan 01 complete
+Phase: 13 of 14 (Idle Auto-Shutdown) — COMPLETE
+Plan: 2/2 complete
+Status: Phase 13 complete - idle auto-shutdown fully integrated
+Last activity: 2026-02-23 — Phase 13 Plan 02 complete
 
 Progress: [█████████░] 92% (13 of 14 phases in progress)
 
@@ -40,7 +40,7 @@ Progress: [█████████░] 92% (13 of 14 phases in progress)
 | Milestone | Phases | Plans | Status |
 |-----------|--------|-------|--------|
 | v1.0 MVP | 1-10 | 14/14 | Complete (2026-02-19) |
-| v1.1 Developer Workflow | 11-14 | 6/TBD | In progress |
+| v1.1 Developer Workflow | 11-14 | 8/TBD | In progress |
 
 **Phase 11 Details:**
 
@@ -63,6 +63,7 @@ Progress: [█████████░] 92% (13 of 14 phases in progress)
 | Plan | Duration (s) | Tasks | Files | Completed |
 |------|--------------|-------|-------|-----------|
 | P01  | 761          | 3     | 2     | 2026-02-23 |
+| P02  | 272          | 3     | 2     | 2026-02-23 |
 
 ## Milestone History
 
@@ -104,6 +105,9 @@ Progress: [█████████░] 92% (13 of 14 phases in progress)
 - Phase 13-01: Use awk for decimal arithmetic instead of bc (continues Phase 11 pattern)
 - Phase 13-01: Move flock inside main guard to allow function sourcing while maintaining singleton
 - Phase 13-01: User-specific lock file path to support multi-user systems
+- Phase 13-02: wall command for warnings (standard Unix broadcast to all users)
+- Phase 13-02: IMDSv2 for instance ID retrieval (token-based metadata, more secure)
+- Phase 13-02: Non-fatal idle monitor injection (cost-optimization, not critical for session)
 
 ### Recent Decisions (v1.0)
 - Phase 8: Auto-select single VPC to minimize friction
@@ -121,13 +125,15 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-23
-Stopped at: Phase 13 Plan 01 complete - idle monitoring infrastructure ready
+Stopped at: Phase 13 Plan 02 complete - idle auto-shutdown fully integrated
 Resume file: None
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-23 | Phase 13 complete - idle auto-shutdown with IMDSv2 self-termination and wall warnings |
+| 2026-02-23 | Completed Phase 13 Plan 02 - Idle auto-shutdown integration into all session flows |
 | 2026-02-23 | Completed Phase 13 Plan 01 - Idle monitoring infrastructure with dual-metric detection |
 | 2026-02-20 | Phase 12 complete - port forwarding verified, cleanup fix for orphaned processes |
 | 2026-02-20 | Completed Phase 12 Plan 02 - Port forwarding session lifecycle management with background processes |
