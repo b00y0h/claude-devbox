@@ -148,15 +148,70 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
         exit 0  # Silent exit, not an error
     fi
 
-    # Check if timeout disabled
+    # Main monitoring loop
+    monitor_idle_and_shutdown
+fi
+
+# Main monitoring loop
+monitor_idle_and_shutdown() {
+    local timeout_seconds
     timeout_seconds=$(get_idle_timeout_seconds)
+
     if [[ "$timeout_seconds" -eq 0 ]]; then
         echo "Idle monitoring disabled (IDLE_TIMEOUT_MINUTES=0)"
         exit 0
     fi
+
+    local warning_threshold=$((timeout_seconds - WARNING_BEFORE_SHUTDOWN))
+    local idle_start_time=0
+    local warning_sent=false
+
     echo "DevBox idle monitor started (timeout: $((timeout_seconds / 60)) minutes)"
-    # Main loop placeholder - will be completed in Plan 02
+
     while true; do
+        # Skip shutdown if CPU is busy (background work running)
+        if is_cpu_busy; then
+            idle_start_time=0
+            warning_sent=false
+            sleep "$CHECK_INTERVAL"
+            continue
+        fi
+
+        # Get minimum idle time across all sessions
+        local idle_seconds
+        idle_seconds=$(get_min_idle_seconds)
+
+        if [[ $idle_seconds -lt 60 ]]; then
+            # Recent activity detected - reset timer
+            idle_start_time=0
+            warning_sent=false
+        else
+            # Still idle
+            if [[ $idle_start_time -eq 0 ]]; then
+                # Start tracking idle period
+                idle_start_time=$(date +%s)
+            fi
+
+            local current_time
+            current_time=$(date +%s)
+            local total_idle=$((current_time - idle_start_time))
+
+            # Send warning before shutdown (5 minutes before)
+            if [[ $total_idle -gt $warning_threshold ]] && [[ "$warning_sent" == "false" ]]; then
+                local mins_remaining=$(( (timeout_seconds - total_idle) / 60 ))
+                if [[ $mins_remaining -gt 0 ]]; then
+                    send_warning "$mins_remaining" || true  # Non-fatal if wall fails
+                    warning_sent=true
+                fi
+            fi
+
+            # Shutdown if timeout exceeded
+            if [[ $total_idle -gt $timeout_seconds ]]; then
+                auto_stop_instance
+                exit 0
+            fi
+        fi
+
         sleep "$CHECK_INTERVAL"
     done
-fi
+}
