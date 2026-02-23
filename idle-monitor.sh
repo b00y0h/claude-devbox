@@ -139,19 +139,6 @@ auto_stop_instance() {
     }
 }
 
-# Only run main loop if script is executed directly
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    # Singleton enforcement with flock
-    exec 200>"$LOCKFILE"
-    if ! flock -n 200; then
-        echo "Idle monitor already running" >&2
-        exit 0  # Silent exit, not an error
-    fi
-
-    # Main monitoring loop
-    monitor_idle_and_shutdown
-fi
-
 # Main monitoring loop
 monitor_idle_and_shutdown() {
     local timeout_seconds
@@ -215,3 +202,16 @@ monitor_idle_and_shutdown() {
         sleep "$CHECK_INTERVAL"
     done
 }
+
+# Only run main loop if script is executed directly
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    # Singleton enforcement with flock
+    exec 200>"$LOCKFILE"
+    if ! flock -n 200; then
+        echo "Idle monitor already running" >&2
+        exit 0  # Silent exit, not an error
+    fi
+
+    # Main monitoring loop
+    monitor_idle_and_shutdown
+fi
