@@ -96,6 +96,49 @@ get_min_idle_seconds() {
     echo "$min_idle"
 }
 
+# Helper: Send warning to all users
+send_warning() {
+    local minutes=$1
+    # Use wall to broadcast to all logged-in users
+    wall "WARNING: DevBox will auto-shutdown in ${minutes} minutes due to idle timeout. Any terminal activity will reset the timer."
+}
+
+# Helper: Get instance ID using IMDSv2
+get_instance_id() {
+    # Get IMDSv2 token (required for secure metadata access)
+    local token
+    token=$(curl -X PUT "http://169.254.169.254/latest/api/token" \
+        -H "X-aws-ec2-metadata-token-ttl-seconds: 21600" \
+        -s --max-time 5 2>/dev/null) || return 1
+
+    if [[ -z "$token" ]]; then
+        return 1
+    fi
+
+    # Get instance ID using token
+    curl -H "X-aws-ec2-metadata-token: $token" \
+        -s --max-time 5 \
+        "http://169.254.169.254/latest/meta-data/instance-id" 2>/dev/null
+}
+
+# Helper: Auto-stop instance
+auto_stop_instance() {
+    local instance_id
+    instance_id=$(get_instance_id) || {
+        echo "Error: Cannot determine instance ID, aborting auto-stop" >&2
+        return 1
+    }
+
+    # Final warning
+    wall "DevBox shutting down NOW due to idle timeout. Instance: $instance_id"
+
+    echo "Auto-stopping instance $instance_id due to idle timeout..."
+    aws ec2 stop-instances --instance-ids "$instance_id" 2>&1 || {
+        echo "Error: Failed to stop instance $instance_id" >&2
+        return 1
+    }
+}
+
 # Only run main loop if script is executed directly
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     # Singleton enforcement with flock
