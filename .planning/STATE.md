@@ -21,7 +21,7 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 
 ## Current Position
 
-Phase: 13 of 14 (Idle Auto-Shutdown) — COMPLETE
+Phase: 13 of 13 (Idle Auto-Shutdown) — COMPLETE
 Plan: 2/2 complete
 Status: Phase 13 complete - idle auto-shutdown fully integrated
 Last activity: 2026-02-23 — Phase 13 Plan 02 complete

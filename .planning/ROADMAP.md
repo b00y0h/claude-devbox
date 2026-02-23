@@ -3,7 +3,7 @@
 ## Milestones
 
 - **v1.0 MVP** - Phases 1-10 (shipped 2026-02-19)
-- **v1.1 Developer Workflow** - Phases 11-14 (in progress)
+- **v1.1 Developer Workflow** - Phases 11-13 (in progress)
 
 ## Phases
 
@@ -78,41 +78,3 @@ Note: Implementation evolved from original plan. Final approach uses:
 - TMOUT (bash shell timeout) for idle detection - more reliable than PTY monitoring
 - SSM session preferences to auto-start bash shell
 - Immediate instance stop on session end (existing behavior preserved)
-
-#### Phase 14: Git Sync
-**Goal**: Users can sync project code from local Mac to EC2
-**Depends on**: Nothing (independent feature)
-**Requirements**: GIT-01, GIT-02, GIT-03, GIT-04
-**Success Criteria** (what must be TRUE):
-  1. Tool detects git remote URL from user's current working directory on Mac
-  2. User can choose to clone detected repository during instance launch
-  3. Repository clones to predictable location on EC2 (/home/ubuntu/project)
-  4. Clone uses shallow clone (--depth 1) for faster transfer
-  5. Clone works for public HTTPS repositories without authentication
-**Plans**: TBD
-
-Plans:
-- [ ] 14-01: TBD
-- [ ] 14-02: TBD
-
-## Progress
-
-**Execution Order:**
-Phases execute in numeric order: 11 -> 12 -> 13 -> 14
-
-| Phase | Milestone | Plans Complete | Status | Completed |
-|-------|-----------|----------------|--------|-----------|
-| 1. Project Setup | v1.0 | 1/1 | Complete | 2026-02-13 |
-| 2. Core AWS Validation | v1.0 | 1/1 | Complete | 2026-02-13 |
-| 3. IAM Role Creation | v1.0 | 1/1 | Complete | 2026-02-14 |
-| 4. Security Group Setup | v1.0 | 1/1 | Complete | 2026-02-14 |
-| 5. Instance Launch & Bootstrap | v1.0 | 2/2 | Complete | 2026-02-15 |
-| 6. SSM Connection | v1.0 | 2/2 | Complete | 2026-02-16 |
-| 7. Instance Discovery Menu | v1.0 | 2/2 | Complete | 2026-02-17 |
-| 8. VPC Selection | v1.0 | 2/2 | Complete | 2026-02-18 |
-| 9. Instance Naming | v1.0 | 1/1 | Complete | 2026-02-18 |
-| 10. Vertical Menu Display | v1.0 | 1/1 | Complete | 2026-02-19 |
-| 11. Pricing Display | v1.1 | 4/4 | Complete | 2026-02-20 |
-| 12. SSM Port Forwarding | v1.1 | 2/2 | Complete | 2026-02-20 |
-| 13. Idle Auto-Shutdown | v1.1 | 2/2 | Complete | 2026-02-23 |
-| 14. Git Sync | v1.1 | 0/TBD | Not started | - |

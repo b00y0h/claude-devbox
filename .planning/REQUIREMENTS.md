@@ -27,19 +27,16 @@ Requirements for v1.1 Developer Workflow milestone. Each maps to roadmap phases.
 - [ ] **IDLE-03**: Instance stays alive while CPU-intensive tasks are running
 - [ ] **IDLE-04**: User receives warning before idle shutdown (e.g., "Idle 25 min, stopping in 5...")
 
-### Git Sync
-
-- [ ] **GIT-01**: Tool detects git remote from current working directory on Mac
-- [ ] **GIT-02**: User can choose to clone detected repo on EC2 at launch
-- [ ] **GIT-03**: Repo clones to predictable location on EC2 (/home/ubuntu/project)
-- [ ] **GIT-04**: Clone uses shallow clone (--depth 1) by default for speed
-
 ## v1.2 Requirements (Deferred)
 
 Features acknowledged but deferred from v1.1 scope.
 
-### Git Sync Advanced
+### Git Sync
 
+- **GIT-01**: Tool detects git remote from current working directory on Mac
+- **GIT-02**: User can choose to clone detected repo on EC2 at launch
+- **GIT-03**: Repo clones to predictable location on EC2 (/home/ubuntu/project)
+- **GIT-04**: Clone uses shallow clone (--depth 1) by default for speed
 - **GIT-05**: Sync local uncommitted changes to EC2 (tarball approach)
 - **GIT-06**: Pull changes back from EC2 before disconnect
 - **GIT-07**: SSH agent forwarding for private repos
@@ -84,22 +81,17 @@ Which phases cover which requirements. Updated during roadmap creation.
 | IDLE-02 | Phase 13 | Pending |
 | IDLE-03 | Phase 13 | Pending |
 | IDLE-04 | Phase 13 | Pending |
-| GIT-01 | Phase 14 | Pending |
-| GIT-02 | Phase 14 | Pending |
-| GIT-03 | Phase 14 | Pending |
-| GIT-04 | Phase 14 | Pending |
 
 **Coverage:**
-- v1.1 requirements: 15 total
-- Mapped to phases: 15 (100% coverage)
+- v1.1 requirements: 11 total
+- Mapped to phases: 11 (100% coverage)
 - Unmapped: 0
 
 **Phase breakdown:**
 - Phase 11 (Pricing Display): 3 requirements
 - Phase 12 (SSM Port Forwarding): 4 requirements
 - Phase 13 (Idle Auto-Shutdown): 4 requirements
-- Phase 14 (Git Sync): 4 requirements
 
 ---
 *Requirements defined: 2026-02-19*
-*Last updated: 2026-02-19 after roadmap creation*
+*Last updated: 2026-02-23 after removing Phase 14 (Git Sync deferred to v1.2)*
