@@ -8,9 +8,9 @@
 | Field | Value |
 |-------|-------|
 | Milestone | v1.1 Developer Workflow |
-| Phase | 12 - SSM Port Forwarding |
-| Status | Complete |
-| Last activity | 2026-02-20 — Phase 12 complete, verified |
+| Phase | 13 - Idle Auto-Shutdown |
+| Status | In Progress (Plan 01 complete) |
+| Last activity | 2026-02-23 — Phase 13 Plan 01 complete |
 
 ## Project Reference
 
@@ -21,12 +21,12 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 
 ## Current Position
 
-Phase: 12 of 14 (SSM Port Forwarding) — COMPLETE
-Plan: 2/2 complete
-Status: Verified and complete
-Last activity: 2026-02-20 — Phase 12 execution complete
+Phase: 13 of 14 (Idle Auto-Shutdown) — IN PROGRESS
+Plan: 1/2 complete
+Status: Plan 01 complete - idle monitoring infrastructure
+Last activity: 2026-02-23 — Phase 13 Plan 01 complete
 
-Progress: [████████░░] 85% (12 of 14 phases complete)
+Progress: [█████████░] 92% (13 of 14 phases in progress)
 
 ## Performance Metrics
 
@@ -57,6 +57,12 @@ Progress: [████████░░] 85% (12 of 14 phases complete)
 |------|--------------|-------|-------|-----------|
 | P01  | 154          | 3     | 2     | 2026-02-20 |
 | P02  | 93           | 3     | 1     | 2026-02-20 |
+
+**Phase 13 Details:**
+
+| Plan | Duration (s) | Tasks | Files | Completed |
+|------|--------------|-------|-------|-----------|
+| P01  | 761          | 3     | 2     | 2026-02-23 |
 
 ## Milestone History
 
@@ -95,6 +101,9 @@ Progress: [████████░░] 85% (12 of 14 phases complete)
 - Phase 12-01: Merge config ports and CLI ports (CLI extends config)
 - Phase 12-02: Use pkill -P to kill child session-manager-plugin processes on cleanup
 - Phase 12-02: Port forwarding starts in all three session flows (new, connect, resume)
+- Phase 13-01: Use awk for decimal arithmetic instead of bc (continues Phase 11 pattern)
+- Phase 13-01: Move flock inside main guard to allow function sourcing while maintaining singleton
+- Phase 13-01: User-specific lock file path to support multi-user systems
 
 ### Recent Decisions (v1.0)
 - Phase 8: Auto-select single VPC to minimize friction
@@ -111,14 +120,15 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-20
-Stopped at: Phase 12 complete, verified
+Last session: 2026-02-23
+Stopped at: Phase 13 Plan 01 complete - idle monitoring infrastructure ready
 Resume file: None
 
 ## Recent Updates
 
 | Date | Update |
 |------|--------|
+| 2026-02-23 | Completed Phase 13 Plan 01 - Idle monitoring infrastructure with dual-metric detection |
 | 2026-02-20 | Phase 12 complete - port forwarding verified, cleanup fix for orphaned processes |
 | 2026-02-20 | Completed Phase 12 Plan 02 - Port forwarding session lifecycle management with background processes |
 | 2026-02-20 | Completed Phase 12 Plan 01 - Port forwarding configuration and validation infrastructure |
@@ -132,4 +142,4 @@ Resume file: None
 | 2026-02-19 | Milestone v1.0 MVP completed and archived |
 
 ---
-*Last updated: 2026-02-20*
+*Last updated: 2026-02-23*
