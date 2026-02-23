@@ -42,56 +42,67 @@ is_cpu_busy() {
     local threshold
     threshold=$(awk -v cpu="$cpu_count" 'BEGIN { printf "%.2f", cpu * 0.25 }')
 
-    # Compare using awk
+    # Compare using awk (avoid 'load' - reserved in gawk)
     local is_busy
-    is_busy=$(awk -v load="$load_1min" -v thresh="$threshold" 'BEGIN { print (load > thresh) ? 1 : 0 }')
+    is_busy=$(awk -v ld="$load_1min" -v thresh="$threshold" 'BEGIN { print (ld > thresh) ? 1 : 0 }')
 
     [[ "$is_busy" -eq 1 ]]
 }
 
 # Helper: Get minimum idle seconds from all sessions
+# Works with both traditional logins (w command) and SSM sessions (PTY access time)
 get_min_idle_seconds() {
     local min_idle=999999
+    local now
+    now=$(date +%s)
 
-    # Check if any users logged in
-    if ! w -h | grep -q '^'; then
-        # No users - instance is idle, return large number
-        echo "$min_idle"
-        return
+    # Method 1: Check PTY device access times (works for SSM)
+    # When user types, the PTY device is accessed
+    for pty in /dev/pts/*; do
+        [[ -e "$pty" ]] || continue
+        [[ "$pty" == "/dev/pts/ptmx" ]] && continue  # Skip master device
+
+        # Get last access time of PTY
+        local atime
+        atime=$(stat -c %X "$pty" 2>/dev/null) || continue
+        local idle_secs=$((now - atime))
+
+        if [[ $idle_secs -lt $min_idle ]]; then
+            min_idle=$idle_secs
+        fi
+    done
+
+    # Method 2: Fall back to w command for traditional logins
+    if [[ $min_idle -eq 999999 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            # Extract IDLE column (field 4)
+            local idle=$(echo "$line" | awk '{print $4}')
+            local idle_seconds=0
+
+            # Parse idle time format
+            if [[ "$idle" =~ ^[0-9]+\.[0-9]+s$ ]]; then
+                idle_seconds=0
+            elif [[ "$idle" =~ ^[0-9]+:[0-9]+$ ]]; then
+                local mins=${idle%:*}
+                local secs=${idle#*:}
+                idle_seconds=$((mins * 60 + secs))
+            elif [[ "$idle" =~ ^[0-9]+:[0-9]+m$ ]]; then
+                local hrs=${idle%:*}
+                local mins=${idle#*:}
+                mins=${mins%m}
+                idle_seconds=$((hrs * 3600 + mins * 60))
+            elif [[ "$idle" == "-" ]]; then
+                idle_seconds=0
+            else
+                idle_seconds=999999
+            fi
+
+            if [[ $idle_seconds -lt $min_idle ]]; then
+                min_idle=$idle_seconds
+            fi
+        done < <(w -h 2>/dev/null)
     fi
-
-    while IFS= read -r line; do
-        # Extract IDLE column (field 4)
-        local idle=$(echo "$line" | awk '{print $4}')
-        local idle_seconds=0
-
-        # Parse idle time format
-        if [[ "$idle" =~ ^[0-9]+\.[0-9]+s$ ]]; then
-            # Format: "0.01s" - very recent activity
-            idle_seconds=0
-        elif [[ "$idle" =~ ^[0-9]+:[0-9]+$ ]]; then
-            # Format: "2:30" (MM:SS)
-            local mins=${idle%:*}
-            local secs=${idle#*:}
-            idle_seconds=$((mins * 60 + secs))
-        elif [[ "$idle" =~ ^[0-9]+:[0-9]+m$ ]]; then
-            # Format: "3:05m" (HH:MM as hours:minutes)
-            local hrs=${idle%:*}
-            local mins=${idle#*:}
-            mins=${mins%m}
-            idle_seconds=$((hrs * 3600 + mins * 60))
-        elif [[ "$idle" == "-" ]]; then
-            # Active right now
-            idle_seconds=0
-        else
-            # "2days" or unknown - assume very long
-            idle_seconds=999999
-        fi
-
-        if [[ $idle_seconds -lt $min_idle ]]; then
-            min_idle=$idle_seconds
-        fi
-    done < <(w -h)
 
     echo "$min_idle"
 }

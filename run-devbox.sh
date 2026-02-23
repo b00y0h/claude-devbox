@@ -624,10 +624,15 @@ chmod +x /etc/profile.d/devbox-idle-monitor.sh"
 IDLE_TIMEOUT_MINUTES=${idle_timeout}
 CONFIG_EOF"
 
+    # Start the monitor directly (profile.d doesn't work with SSM sessions)
+    # Uses flock internally to prevent duplicate instances
+    local start_command="nohup /usr/local/bin/idle-monitor.sh >/var/log/devbox-idle-monitor.log 2>&1 &"
+
     # Combine commands
     local combined_command="${script_command}
 ${profile_command}
-${config_command}"
+${config_command}
+${start_command}"
 
     # Send via SSM
     if ! aws ssm send-command \
