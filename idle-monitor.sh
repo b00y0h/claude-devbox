@@ -3,6 +3,9 @@
 # Runs in background, stops instance after configured idle period
 set -euo pipefail
 
+# Ensure PATH includes common locations (needed when running as root via nohup)
+export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
+
 # Configuration
 readonly CONFIG_FILE="/usr/local/bin/config.env"  # Copied during bootstrap
 readonly LOCKFILE="/tmp/devbox-idle-monitor-${USER:-ubuntu}.lock"
@@ -109,9 +112,9 @@ get_min_idle_seconds() {
 
 # Helper: Send warning to all users
 send_warning() {
-    local minutes=$1
+    local time_remaining=$1
     # Use wall to broadcast to all logged-in users
-    wall "WARNING: DevBox will auto-shutdown in ${minutes} minutes due to idle timeout. Any terminal activity will reset the timer."
+    wall "WARNING: DevBox will auto-shutdown in ${time_remaining} due to idle timeout. Any terminal activity will reset the timer."
 }
 
 # Helper: Get instance ID using IMDSv2
@@ -194,13 +197,23 @@ monitor_idle_and_shutdown() {
             current_time=$(date +%s)
             local total_idle=$((current_time - idle_start_time))
 
-            # Send warning before shutdown (5 minutes before)
-            if [[ $total_idle -gt $warning_threshold ]] && [[ "$warning_sent" == "false" ]]; then
-                local mins_remaining=$(( (timeout_seconds - total_idle) / 60 ))
-                if [[ $mins_remaining -gt 0 ]]; then
-                    send_warning "$mins_remaining" || true  # Non-fatal if wall fails
-                    warning_sent=true
+            # Send warning before shutdown
+            # For short timeouts (< 5 min), warn at half the timeout
+            local effective_warning_threshold
+            if [[ $timeout_seconds -lt $WARNING_BEFORE_SHUTDOWN ]]; then
+                effective_warning_threshold=$((timeout_seconds / 2))
+            else
+                effective_warning_threshold=$warning_threshold
+            fi
+
+            if [[ $total_idle -gt $effective_warning_threshold ]] && [[ "$warning_sent" == "false" ]]; then
+                local secs_remaining=$((timeout_seconds - total_idle))
+                if [[ $secs_remaining -gt 60 ]]; then
+                    send_warning "$((secs_remaining / 60)) minutes" || true
+                else
+                    send_warning "$secs_remaining seconds" || true
                 fi
+                warning_sent=true
             fi
 
             # Shutdown if timeout exceeded
