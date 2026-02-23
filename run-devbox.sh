@@ -1008,6 +1008,114 @@ setup_instance_profile() {
 }
 
 #######################################
+# Setup SSM Session Manager preferences
+# Configures sessions to start in bash instead of sh
+# Creates or updates SSM-SessionManagerRunShell document
+# Idempotent - only updates if shellProfile not set
+#######################################
+setup_ssm_session_preferences() {
+  local DOC_NAME="SSM-SessionManagerRunShell"
+
+  # Check if document exists
+  local doc_exists
+  doc_exists=$(aws ssm describe-document --name "$DOC_NAME" --query "Document.Name" --output text 2>/dev/null || echo "")
+
+  if [[ -z "$doc_exists" ]]; then
+    # Create the document
+    local doc_content
+    doc_content=$(cat <<'EOF'
+{
+  "schemaVersion": "1.0",
+  "description": "Session Manager preferences for devbox - starts bash shell",
+  "sessionType": "Standard_Stream",
+  "inputs": {
+    "s3BucketName": "",
+    "s3KeyPrefix": "",
+    "s3EncryptionEnabled": true,
+    "cloudWatchLogGroupName": "",
+    "cloudWatchEncryptionEnabled": true,
+    "cloudWatchStreamingEnabled": false,
+    "kmsKeyId": "",
+    "runAsEnabled": false,
+    "runAsDefaultUser": "",
+    "idleSessionTimeout": "",
+    "maxSessionDuration": "",
+    "shellProfile": {
+      "windows": "",
+      "linux": "exec /bin/bash"
+    }
+  }
+}
+EOF
+)
+    if aws ssm create-document \
+      --name "$DOC_NAME" \
+      --content "$doc_content" \
+      --document-type "Session" \
+      --document-format JSON \
+      --region "${AWS_REGION}" >/dev/null 2>&1; then
+      success "Created SSM session preferences (bash shell)"
+    else
+      warning "Could not create SSM session preferences (may require admin permissions)"
+    fi
+  else
+    # Check if shellProfile is already set to bash
+    local current_shell
+    current_shell=$(aws ssm get-document --name "$DOC_NAME" --query "Content" --output text 2>/dev/null | grep -o '"linux"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 || echo "")
+
+    if [[ "$current_shell" == *"bash"* ]]; then
+      success "SSM session preferences already configured (bash shell)"
+    else
+      # Update the document to use bash
+      local doc_content
+      doc_content=$(cat <<'EOF'
+{
+  "schemaVersion": "1.0",
+  "description": "Session Manager preferences for devbox - starts bash shell",
+  "sessionType": "Standard_Stream",
+  "inputs": {
+    "s3BucketName": "",
+    "s3KeyPrefix": "",
+    "s3EncryptionEnabled": true,
+    "cloudWatchLogGroupName": "",
+    "cloudWatchEncryptionEnabled": true,
+    "cloudWatchStreamingEnabled": false,
+    "kmsKeyId": "",
+    "runAsEnabled": false,
+    "runAsDefaultUser": "",
+    "idleSessionTimeout": "",
+    "maxSessionDuration": "",
+    "shellProfile": {
+      "windows": "",
+      "linux": "exec /bin/bash"
+    }
+  }
+}
+EOF
+)
+      if aws ssm update-document \
+        --name "$DOC_NAME" \
+        --content "$doc_content" \
+        --document-version "\$LATEST" \
+        --region "${AWS_REGION}" >/dev/null 2>&1; then
+        # Set the new version as default
+        local new_version
+        new_version=$(aws ssm describe-document --name "$DOC_NAME" --query "Document.LatestVersion" --output text 2>/dev/null || echo "")
+        if [[ -n "$new_version" ]]; then
+          aws ssm update-document-default-version \
+            --name "$DOC_NAME" \
+            --document-version "$new_version" \
+            --region "${AWS_REGION}" >/dev/null 2>&1 || true
+        fi
+        success "Updated SSM session preferences (bash shell)"
+      else
+        warning "Could not update SSM session preferences (sessions may start in sh)"
+      fi
+    fi
+  fi
+}
+
+#######################################
 # Setup security group with no inbound rules
 # Creates security group in default VPC or configured VPC
 # Validates existing SG has no inbound rules
@@ -1881,9 +1989,10 @@ setup_iam_and_security() {
   setup_iam_role
   setup_instance_profile
   setup_security_group
+  setup_ssm_session_preferences
 
   echo
-  success "IAM & Security: Ready (role, profile, SG configured)"
+  success "IAM & Security: Ready (role, profile, SG, SSM preferences configured)"
 }
 
 #######################################
