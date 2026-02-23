@@ -553,6 +553,98 @@ inject_cost_function() {
 }
 
 #######################################
+# Generate idle monitor script content for EC2 injection
+# Outputs:
+#   Complete idle-monitor.sh script content
+#######################################
+generate_idle_monitor_script() {
+    cat "${SCRIPT_DIR}/idle-monitor.sh"
+}
+
+#######################################
+# Generate profile.d script to auto-start idle monitor
+# Outputs:
+#   Shell script content for /etc/profile.d/
+#######################################
+generate_idle_monitor_profile() {
+    cat <<'PROFILE'
+# DevBox Idle Monitor Auto-Start
+# Starts idle monitor in background when user logs in
+
+if [[ -x /usr/local/bin/idle-monitor.sh ]]; then
+    # Start in background, detached from terminal
+    nohup /usr/local/bin/idle-monitor.sh >/dev/null 2>&1 &
+    disown
+fi
+PROFILE
+}
+
+#######################################
+# Inject idle monitor into EC2 instance
+# Arguments:
+#   instance_id: EC2 instance ID
+# Outputs:
+#   Status messages
+#######################################
+inject_idle_monitor() {
+    local instance_id="$1"
+
+    # Get idle timeout from config
+    local idle_timeout="${IDLE_TIMEOUT_MINUTES:-30}"
+
+    # Skip if disabled
+    if [[ "$idle_timeout" == "0" ]]; then
+        echo "  Idle auto-shutdown: disabled"
+        return 0
+    fi
+
+    echo "  Injecting idle monitor (timeout: ${idle_timeout}m)..."
+
+    # Generate and inject the monitor script
+    local monitor_script
+    monitor_script=$(generate_idle_monitor_script)
+
+    # Inject monitor script to /usr/local/bin/
+    local script_command="cat > /usr/local/bin/idle-monitor.sh << 'MONITOR_EOF'
+${monitor_script}
+MONITOR_EOF
+chmod +x /usr/local/bin/idle-monitor.sh"
+
+    # Inject profile.d script for auto-start
+    local profile_script
+    profile_script=$(generate_idle_monitor_profile)
+
+    local profile_command="cat > /etc/profile.d/devbox-idle-monitor.sh << 'PROFILE_EOF'
+${profile_script}
+PROFILE_EOF
+chmod +x /etc/profile.d/devbox-idle-monitor.sh"
+
+    # Copy config.env for monitor to read IDLE_TIMEOUT_MINUTES
+    local config_command="cat > /usr/local/bin/config.env << 'CONFIG_EOF'
+IDLE_TIMEOUT_MINUTES=${idle_timeout}
+CONFIG_EOF"
+
+    # Combine commands
+    local combined_command="${script_command}
+${profile_command}
+${config_command}"
+
+    # Send via SSM
+    if ! aws ssm send-command \
+        --instance-ids "$instance_id" \
+        --document-name "AWS-RunShellScript" \
+        --parameters "commands=[\"${combined_command//\"/\\\"}\"]" \
+        --output text >/dev/null 2>&1; then
+        warning "Failed to inject idle monitor (non-fatal)"
+        return 0  # Non-fatal - session continues
+    fi
+
+    # Wait briefly for command to complete
+    sleep 2
+    success "Idle monitor ready (auto-stops after ${idle_timeout}m idle)"
+}
+
+#######################################
 # Print menu options vertically with numbered prefixes
 # Arguments:
 #   Array name (by reference) containing menu options
@@ -1683,6 +1775,7 @@ resume_instance() {
   local hourly_rate
   hourly_rate=$(get_instance_price "$instance_type")
   inject_cost_function "$instance_id" "$(date +%s)" "$hourly_rate" "$instance_type"
+  inject_idle_monitor "$instance_id"
   start_port_forwarding "$instance_id"
   setup_lifecycle_traps "$instance_id"
   start_ssm_session "$instance_id"
@@ -1788,6 +1881,7 @@ main() {
         local hourly_rate
         hourly_rate=$(get_instance_price "$instance_type")
         inject_cost_function "$SELECTED_INSTANCE_ID" "$(date +%s)" "$hourly_rate" "$instance_type"
+        inject_idle_monitor "$SELECTED_INSTANCE_ID"
         start_port_forwarding "$SELECTED_INSTANCE_ID"
         setup_lifecycle_traps "$SELECTED_INSTANCE_ID"
         start_ssm_session "$SELECTED_INSTANCE_ID"
@@ -1829,6 +1923,7 @@ main() {
   local hourly_rate
   hourly_rate=$(get_instance_price "${INSTANCE_TYPE:-t3.medium}")
   inject_cost_function "$instance_id" "$(date +%s)" "$hourly_rate" "${INSTANCE_TYPE:-t3.medium}"
+  inject_idle_monitor "$instance_id"
 
   echo
   success "Devbox ready: $instance_id"
