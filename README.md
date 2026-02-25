@@ -101,16 +101,16 @@ The AWS credentials you configure must have permission to create the following r
 
 Edit `config.env` to customize the devbox. The script creates `config.env` from `config.env.example` automatically if it does not exist.
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `AWS_REGION` | **Yes** | *(prompted)* | AWS region (e.g., `us-east-1`, `us-west-2`) |
-| `INSTANCE_TYPE` | No | `t3.medium` | EC2 instance type. Must match `family.size` format (e.g., `t3.medium`, `m5.xlarge`) |
-| `DISK_GB` | No | `50` | Root volume size in GB. Minimum 8. |
-| `SUBNET_ID` | No | *(auto-selected from VPC)* | Subnet ID for instance placement. Set this for private subnet deployments. |
-| `VPC_ID` | No | *(default VPC)* | VPC ID for security group creation. Required if your AWS account has no default VPC. |
-| `INSTANCE_NAME` | No | `devbox` | EC2 Name tag shown in the AWS console and instance menu. |
-| `OWNER` | No | `$USER` | Owner tag for cost tracking. |
-| `PURPOSE` | No | `development` | Purpose tag for billing categorization. |
+| Variable        | Required | Default                    | Description                                                                          |
+| --------------- | -------- | -------------------------- | ------------------------------------------------------------------------------------ |
+| `AWS_REGION`    | **Yes**  | _(prompted)_               | AWS region (e.g., `us-east-1`, `us-west-2`)                                          |
+| `INSTANCE_TYPE` | No       | `t3.medium`                | EC2 instance type. Must match `family.size` format (e.g., `t3.medium`, `m5.xlarge`)  |
+| `DISK_GB`       | No       | `50`                       | Root volume size in GB. Minimum 8.                                                   |
+| `SUBNET_ID`     | No       | _(auto-selected from VPC)_ | Subnet ID for instance placement. Set this for private subnet deployments.           |
+| `VPC_ID`        | No       | _(default VPC)_            | VPC ID for security group creation. Required if your AWS account has no default VPC. |
+| `INSTANCE_NAME` | No       | `devbox`                   | EC2 Name tag shown in the AWS console and instance menu.                             |
+| `OWNER`         | No       | `$USER`                    | Owner tag for cost tracking.                                                         |
+| `PURPOSE`       | No       | `development`              | Purpose tag for billing categorization.                                              |
 
 The script also sets a `created-by=devbox` tag automatically on all instances. This tag is how the script discovers your existing instances — instances without this tag will not appear in the menu.
 
@@ -178,13 +178,14 @@ VPC_ID=vpc-0123456789abcdef0
 
 Set `SUBNET_ID` to a fully private subnet (no NAT, no internet gateway route). Create three VPC Interface Endpoints so the SSM agent can reach AWS APIs without internet access:
 
-| Service | Endpoint Name |
-|---------|---------------|
-| SSM | `com.amazonaws.{region}.ssm` |
+| Service      | Endpoint Name                        |
+| ------------ | ------------------------------------ |
+| SSM          | `com.amazonaws.{region}.ssm`         |
 | SSM Messages | `com.amazonaws.{region}.ssmmessages` |
 | EC2 Messages | `com.amazonaws.{region}.ec2messages` |
 
 Each endpoint requires:
+
 - **Type:** Interface
 - **Private DNS:** enabled (`--private-dns-enabled`)
 - **Security group:** allows TCP 443 inbound from the VPC CIDR (or from the instance security group)
@@ -266,6 +267,7 @@ SUBNET_ID=subnet-0123456789abcdef0
 **Cause:** The instance launched successfully but the SSM agent cannot reach AWS Systems Manager APIs. This is a networking issue — the instance has no path to the AWS endpoints.
 
 **Fix:** See [Private Subnet Setup](#private-subnet-setup) above. Choose:
+
 - Mode A: Create VPC Interface Endpoints for SSM
 - Mode B: Ensure the subnet has a route to a NAT Gateway
 - Mode C: Use a subnet with internet access (default VPC subnet)
